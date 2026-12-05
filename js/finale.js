@@ -140,7 +140,8 @@ window.SF = window.SF || {};
     s.pearls = (s.pearls || 0) + 10;
     s.stats.pearls = (s.stats.pearls || 0) + 10;
     return `<p>Der Kompass dreht sich wie verrückt, das Wasser wird glatt wie ein Spiegel … und dann treibt eine alte
-      <b>Truhe</b> an die Oberfläche! Darin: <b>10 Perlen</b>.</p><p class="muted small">Du hast das Bermuda-Dreieck gefunden – ein Geheimnis für die 100 %.</p>`;
+      <b>Truhe</b> an die Oberfläche! Darin: <b>10 Perlen</b>.</p><p class="muted small">Du hast das Bermuda-Dreieck gefunden – ein Geheimnis für die 100 %.</p>
+      ${SF.chapter && SF.chapter.bermudaSeal ? SF.chapter.bermudaSeal() : ''}`;
   }
 
   // Kompass spielt verrückt in der Nähe des Bermuda-Dreiecks (für die Anzeige auf der Seekarte)

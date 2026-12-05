@@ -52,6 +52,8 @@ Der ganze Plan mit allen Ausbaustufen steht in `PROJEKTPLAN.md` (Häkchen nach j
 - **Webseiten-Icon**: Vorlagen sind `icons/icon.svg` (iPad-Startbildschirm, App) und `icons/favicon.svg` (Browser-Tab).
   Nach einer Änderung `node tools/icons.js` ausführen (erzeugt die PNGs) und die `?v=…` der Icons in `index.html` und
   `manifest.webmanifest` erhöhen.
+- **Bilder** für Geschichten, Hafen und Begegnungen stehen in `js/art.js` (`SF.art.SCENES`, 400 × 240). Ids von Verläufen
+  beginnen mit dem Namen der Szene. Story-Fenster bekommen ein Bild mit `SF.ui.dialog({ art: 'name', … })`.
 - **Alles ist Spielgeld.** Es gibt keine Käufe mit echtem Geld.
 - Code aus Gamble Klicker (`Rafaelo28/Gamble-Klicker`) darf übernommen und angepasst werden
   (`figure.js`, `rank.js`, `sound.js`, `format.js`, später `mp/room.js`, `mp/cannon.js`).
@@ -79,6 +81,9 @@ Der ganze Plan mit allen Ausbaustufen steht in `PROJEKTPLAN.md` (Häkchen nach j
     am Riff, Bernsteinfestung, Flaggschiff des Barons, zweites Ende.
   - `emerald.test.js` – Kapitel 6 und 7: Vorräte für die Flotte, Sturmtor, zweite Karte (Inseln, Orte, Nebel, Piraten,
     Märkte je Karte), Neu-Dublone, Quelleninsel, Krakenkönig (nicht zu entern), drittes Ende, Tore danach in beide Richtungen.
+  - `city.test.js` – Kapitel 8: Krone, drei Muschelsiegel auf beiden Karten, Korsarenkönigin, Tor von Alt-Dublone, beide
+    Enden; alle Bilder (`js/art.js`) sind gültige SVGs mit eigenen Ids.
+  - `encounter.test.js` – Begegnungen auf See: wann sie kommen, keine Wiederholung, Folgen jeder Antwort, Rätsel.
   - `friends.test.js` – Rangliste mit Freunden und Flaschenpost (Grenzen, nur einmal öffnen, kaputte Codes).
   - `duel.test.js` – Online-Seeschlacht: zweites Schiff vom Menschen gesteuert, Schnappschuss gespiegelt, Schutz vor
     kaputten Angaben, Raum-Codes, lokale Verbindung.

@@ -17,7 +17,7 @@ SF.state.captain.name = 'Testkapitän';
 // ---------- Schritte und Ziele ----------
 {
   Object.entries(St.STEPS).forEach(([id, step]) => {
-    if (step.goal) assert(!!SF.world.placeById[step.goal], `Ziel von ${id} ist ein Ort auf der Karte`);
+    if (step.goal && typeof step.goal !== 'function') assert(!!SF.world.placeById[step.goal], `Ziel von ${id} ist ein Ort auf der Karte`);
   });
   St.setStep('find-amberbay', 'Los geht’s');
   assert(St.goal() === 'amberbay' && St.goalText().includes('Bernsteinbucht'), 'Erstes Ziel: Bernsteinbucht');

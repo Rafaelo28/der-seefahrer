@@ -26,10 +26,10 @@ const P = W.placeById;
 {
   assert(W.map() === 'old' && W.START.id === 'dublone' && W.PLACES.every(p => p.map === 'old'), 'Am Anfang ist die Alte See aktiv');
   const em = W.placesOf('emerald');
-  assert(em.length === 6 && em.every(p => p.map === 'emerald' && P[p.id] === p), 'Sechs Orte in der Smaragdsee, über placeById erreichbar');
+  assert(em.length === 7 && em.every(p => p.map === 'emerald' && P[p.id] === p), 'Sieben Orte in der Smaragdsee, über placeById erreichbar');
   assert(P.stormgate.gate === 'emerald' && P.northgate.gate === 'old', 'Die Sturmtore verbinden die beiden Karten');
   W.use('emerald');
-  assert(W.map() === 'emerald' && W.START.id === 'haven' && W.PLACES.length === 6 && W.ISLANDS.some(i => i.id === 'haven') && !W.ISLANDS.some(i => i.id === 'dublone'), 'Karte gewechselt: Inseln, Orte und Heimathafen der Smaragdsee');
+  assert(W.map() === 'emerald' && W.START.id === 'haven' && W.PLACES.length === 7 && W.ISLANDS.some(i => i.id === 'haven') && !W.ISLANDS.some(i => i.id === 'dublone'), 'Karte gewechselt: Inseln, Orte und Heimathafen der Smaragdsee');
   em.forEach(p => {
     assert(W.isWater(p.x, p.y), `${p.name} liegt im Wasser`);
     assert(p.id === 'northgate' || W.route(P.northgate.x, P.northgate.y + 80, p.x, p.y).length > 0, `${p.name} ist vom Sturmtor aus erreichbar`);
@@ -139,7 +139,7 @@ const P = W.placeById;
   assert(out.amber === 300 && step() === 'done3' && played.length === 4 && credits === 1 && SF.meta.get('finished3') === true, 'Krakenkönig versenkt: Belohnung, drittes Ende, Abspann');
   assert(SF.story.goalText() === '' && !C.krakenReady() && SF.story.reached('done') && SF.story.reached('done2'), 'Danach freies Segeln');
   C.migrate();
-  assert(step() === 'done3' && C.news() === null, 'Ganz durchgespielt bleibt ganz durchgespielt');
+  assert(step() === 'crown' && C.news().title.includes('Krone') && C.news() === null, 'Danach beginnt Kapitel 8 (die Krone leuchtet)');
 }
 
 // ---------- Danach: das Sturmtor ist in beide Richtungen offen ----------
@@ -151,7 +151,7 @@ const P = W.placeById;
   let back = 0;
   played = null;
   C.passGate(P.northgate, () => { back++; });
-  assert(W.map() === 'old' && s.map === 'old' && back === 1 && played === null && step() === 'done3', 'Zurück in die Alte See, ohne Bildergeschichte');
+  assert(W.map() === 'old' && s.map === 'old' && back === 1 && played === null && SF.story.reached('done3'), 'Zurück in die Alte See, ohne Bildergeschichte');
   assert(Math.abs(s.pos.x - P.stormgate.x) < 1 && s.pos.y < P.stormgate.y && W.isWater(s.pos.x, s.pos.y) && W.knownAt(P.stormgate.x, P.stormgate.y - 60), 'Ankunft am Sturmtor im Süden, der alte Nebel ist wieder da');
   C.passGate(P.stormgate, () => { back++; });
   assert(W.map() === 'emerald' && W.knownAt(P.pearlport.x, P.pearlport.y), 'Und wieder hin: die entdeckte Smaragdsee ist noch entdeckt');

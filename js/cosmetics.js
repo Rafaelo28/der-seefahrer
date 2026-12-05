@@ -12,6 +12,7 @@ window.SF = window.SF || {};
     { id: 'sail-black', slot: 'sail', name: 'Schwarz', value: '#23232a', price: 10 },
     { id: 'sail-green', slot: 'sail', name: 'Grün', value: '#2e8b57', price: 8 },
     { id: 'sail-gold', slot: 'sail', name: 'Gold', value: '#e8b830', price: 25 },
+    { id: 'sail-stars', slot: 'sail', name: 'Sternensegel', value: '#2a3a7a', price: 0, reward: true }, // Kapitel 8, Ende „erlösen“
     { id: 'hull-wood', slot: 'hull', name: 'Holz', value: null, price: 0 },
     { id: 'hull-dark', slot: 'hull', name: 'Ebenholz', value: '#2a1a12', price: 5 },
     { id: 'hull-red', slot: 'hull', name: 'Rot', value: '#8a1c1c', price: 8 },
@@ -26,6 +27,7 @@ window.SF = window.SF || {};
     { id: 'head-pork', slot: 'head', name: 'John Pork', value: 'pig', price: 20 },
     { id: 'head-dragon', slot: 'head', name: 'Drache', value: 'dragon', price: 30 },
     { id: 'head-kraken', slot: 'head', name: 'Krake', value: 'kraken', price: 25 },
+    { id: 'head-star', slot: 'head', name: 'Goldener Stern', value: 'star', price: 0, reward: true }, // Kapitel 8, Ende „erlösen“
     { id: 'wake-white', slot: 'wake', name: 'Gischt', value: '255,255,255', price: 0 },
     { id: 'wake-cyan', slot: 'wake', name: 'Türkis', value: '120,240,230', price: 8 },
     { id: 'wake-pink', slot: 'wake', name: 'Rosa', value: '255,150,210', price: 10 },
@@ -40,7 +42,7 @@ window.SF = window.SF || {};
     { id: 'head', name: 'Galionsfigur' }, { id: 'wake', name: 'Kielwasser' }, { id: 'smoke', name: 'Kanonenrauch' },
   ];
   const byId = Object.fromEntries(ITEMS.map(x => [x.id, x]));
-  const DEFAULT = Object.fromEntries(SLOTS.map(s => [s.id, ITEMS.find(x => x.slot === s.id && !x.price).id]));
+  const DEFAULT = Object.fromEntries(SLOTS.map(s => [s.id, ITEMS.find(x => x.slot === s.id && !x.price && !x.reward).id]));
 
   function data() {
     const s = SF.state;
@@ -54,17 +56,25 @@ window.SF = window.SF || {};
 
   function owns(id, c = data()) {
     const item = byId[id];
-    return !!item && (!item.price || c.owned.includes(id));
+    return !!item && ((!item.price && !item.reward) || c.owned.includes(id));
   }
 
   // Kaufen (mit Perlen) und gleich anlegen
   function buy(id) {
     const item = byId[id];
     const s = SF.state;
-    if (!item || owns(id) || (s.pearls || 0) < item.price) return false;
+    if (!item || item.reward || owns(id) || (s.pearls || 0) < item.price) return false;
     s.pearls -= item.price;
     data().owned.push(id);
     data().on[item.slot] = id;
+    return true;
+  }
+
+  // Belohnung aus der Geschichte (nicht zu kaufen): gehört jetzt dir
+  function grant(id) {
+    const item = byId[id];
+    if (!item || !item.reward || owns(id)) return false;
+    data().owned.push(id);
     return true;
   }
 
@@ -86,5 +96,5 @@ window.SF = window.SF || {};
     return out;
   }
 
-  SF.cosmetics = { ITEMS, SLOTS, byId, DEFAULT, data, owns, buy, equip, value, shipColors };
+  SF.cosmetics = { ITEMS, SLOTS, byId, DEFAULT, data, owns, buy, grant, equip, value, shipColors };
 })();

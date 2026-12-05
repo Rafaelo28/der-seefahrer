@@ -8,6 +8,9 @@
 // Kapitel 6 „Der lange Winter“: Das Eismeer wächst, Port Dublone friert zu. Vorräte sammeln und die Flotte durch das
 // Sturmtor im Süden führen – in eine neue Karte.
 // Kapitel 7 „Die Smaragdsee“: Neu-Dublone gründen, die Quelle auf der Quelleninsel finden, den Krakenkönig versenken.
+// Kapitel 8 „Die versunkene Stadt“: Die Krone des Krakenkönigs zeigt Alt-Dublone. Drei Muschelsiegel sammeln (Türkislagune,
+// Bermuda-Dreieck in der Alten See, Korsarenkönigin), dann öffnet sich das Tor – und der Klabautermann erzählt, wer er
+// wirklich ist. Am Ende eine Entscheidung: den Schatz heben oder die Stadt erlösen.
 // Außerdem: Crew zum Anheuern (Kanonierin Karla, Navigator Nils).
 window.SF = window.SF || {};
 
@@ -90,6 +93,18 @@ window.SF = window.SF || {};
           : 'Neu-Dublone! Der Wegweiser steht schon, die Hafenbank bekommt gerade ihr Dach. Und kein einziges Stück Eis weit und breit.' });
       out.push({ who: 'berta', text: 'Kokosbrot! Hab ich hier erfunden. Kostet einen Bernstein – wie daheim. Nur wärmer.' });
     }
+    if (h === 'pearlport' && step() === 'crown') {
+      out.unshift({ who: 'mira', text: `Zeig mal her … Die Krone des Krakenkönigs! Und da, die Gravur: <b>Alt-Dublone</b>. Das ist keine Geschichte für Kinder,
+        ${name()} – die Stadt gab es wirklich. Setz dich, ich erzähle dir alles.`, action: { id: 'mira-crown', label: 'Erzähl, Mira!' } });
+    } else if (h === 'pearlport' && step() === 'seals') {
+      out.unshift({ who: 'mira', text: `Drei Muschelsiegel öffnen das Tor von Alt-Dublone. ${sealText()} Die Korsarenkönigin verlässt ihr Nest nur für Gold – oder für Ärger.` });
+    } else if (h === 'pearlport' && step() === 'city') {
+      out.unshift({ who: 'mira', text: 'Ich spüre es bis hierher: Die drei Siegel leuchten! Fahr zur <b>Türkislagune</b> – Alt-Dublone wartet seit dreihundert Jahren auf dich.' });
+    } else if (h === 'pearlport' && step() === 'done4') {
+      out.unshift({ who: 'mira', text: SF.state.story.flags.ending4 === 'free'
+        ? 'Seit die Crew von Alt-Dublone zu den Sternen gesegelt ist, ist die Lagune so klar wie nie. Manchmal sehe ich nachts ein Schiff aus Licht am Himmel.'
+        : 'Der Schatz von Alt-Dublone! Du bist jetzt der reichste Kapitän der beiden Meere. Pass nur auf, dass es dir nicht geht wie den Leuten von Alt-Dublone …' });
+    }
     if (h === 'pearlport') {
       out.push({ who: 'mira', text: step() === 'kraken'
         ? 'Der Krakenkönig? Den kann man nicht entern – der hat kein Deck! Bleib in Bewegung, zeig ihm die Breitseite und halt Abstand von seinen Fangarmen. Wenn er Tinte spuckt: ausweichen!'
@@ -168,6 +183,25 @@ window.SF = window.SF || {};
       SF.sound.play('fanfare');
       return 'Fiete ist an Bord! Neues Ziel: das Eismeer im Norden.';
     }
+    if (id === 'mira-crown' && h === 'pearlport' && step() === 'crown') {
+      s.story.flags.seals = {};
+      SF.story.setStep('seals', 'Mira erzählt von Alt-Dublone: Drei Muschelsiegel öffnen das Tor der versunkenen Stadt.');
+      SF.sound.play('discover');
+      SF.track('seefahrer-kapitel8-begonnen');
+      setTimeout(() => SF.ui.dialog({
+        art: 'altdublone',
+        title: 'Die Sage von Alt-Dublone',
+        html: `<p>„Vor dreihundert Jahren lag hier die reichste Stadt der Welt: <b>Alt-Dublone</b>. Ihre Leute prägten Münzen aus purem Gold – und wollten
+          immer mehr. Sie stapelten Gold in den Kellern, bis die Insel unter dem Gewicht ins Meer sank.“</p>
+          <p>„Nur ein kleines Schiff entkam. Was aus ihm wurde, weiß keiner. Die Stadt liegt seitdem unter der <b>Türkislagune</b>, und ihr Tor öffnet sich
+          nur mit drei <b>Muschelsiegeln</b>.“</p>
+          <p>„Eins liegt <b>in der Lagune</b> selbst. Eins hat die <b>Korsarenkönigin</b> gestohlen. Und eins hat der Sturm vor langer Zeit weit fortgetragen –
+          dorthin, wo jeder <b>Kompass verrückt spielt</b>.“</p>
+          <p class="muted small">Kapitel 8: Die versunkene Stadt</p>`,
+        buttons: [{ label: 'Ich finde die Siegel!', value: true, kind: 'primary' }],
+      }), 200);
+      return '';
+    }
     if (id === 'exodus-plan' && h === 'dublone' && step() === 'winter') {
       s.story.flags.supplies = { fish: 0, cloth: 0 };
       SF.story.setStep('supplies', 'Hafenmeister Hinnerk: Port Dublone muss fort, bevor der Hafen zufriert. Die Flotte braucht Fisch und Tuch.');
@@ -193,7 +227,8 @@ window.SF = window.SF || {};
         SF.story.setStep('exodus', 'Die Vorräte sind an Bord. Die Flotte von Port Dublone folgt mir zum Sturmtor im Süden.');
         SF.sound.play('fanfare');
         setTimeout(() => SF.ui.dialog({
-          title: `${SF.icon('ship')} Die Flotte ist bereit`,
+          art: 'eis',
+        title: `${SF.icon('ship')} Die Flotte ist bereit`,
           html: `<p>Die letzten Kisten verschwinden in den Laderäumen. Ganz Port Dublone hat zusammengelegt: ${SF.amberHTML(a)} für dich, „für die Lotsenarbeit“.</p>
             <p>Bäckerin Berta nagelt den Wegweiser <b>„Port Dublone“</b> vom Steg ab und klemmt ihn unter den Arm. „Den nehmen wir mit“, sagt sie.</p>
             <p><b>Neues Ziel: das Sturmtor ganz im Süden.</b> <span class="muted small">Dahinter liegt eine neue Karte – erst später gibt es einen Weg zurück.</span></p>`,
@@ -212,6 +247,7 @@ window.SF = window.SF || {};
       SF.sound.play('fanfare');
       SF.track('seefahrer-kapitel4-begonnen');
       setTimeout(() => SF.ui.dialog({
+        art: 'kerker',
         title: 'Long John packt aus',
         html: `<p>Long John nimmt einen tiefen Schluck. „Der Mann heißt <b>Bernstein-Baron</b>. Vor dem Raub hat er heimlich
           <b>allen Bernstein</b> zwischen hier und dem Eismeer aufgekauft – für ein paar Dublonen. Dann hat er mich bezahlt, damit ich die
@@ -238,6 +274,7 @@ window.SF = window.SF || {};
       if (!s.cargo.fish) delete s.cargo.fish;
       addClue('cook');
       setTimeout(() => SF.ui.dialog({
+        art: 'schmuggler',
         title: 'Einauge Ede packt aus',
         html: `<p>„Long Johns alter Schiffskoch? Na klar kenn ich den! Ein freundlicher Kerl, kocht die beste Fischsuppe der sieben Meere …
           heißt <b>Fiete</b>. Hat jahrelang auf Long Johns Schiff gekocht. Wieso fragst du?“</p>`,
@@ -270,6 +307,7 @@ window.SF = window.SF || {};
       SF.story.setStep('find-volcano', 'Einauge Ede: Die Crew des schwarzen Schiffs hat geprahlt – sie segeln zur Vulkaninsel im Norden.');
       SF.sound.play('fanfare');
       setTimeout(() => SF.ui.dialog({
+        art: 'schmuggler',
         title: 'Einauge Ede erzählt',
         html: `<p>„Die Crew von dem schwarzen Schiff hat hier getrunken und geprahlt. Ihr Kapitän hätte <b>ganz Port Dublone</b> arm gemacht –
           und jetzt wollten sie zur <b>Vulkaninsel</b> im Norden, ihr Lager abbrechen.“</p>
@@ -435,6 +473,10 @@ window.SF = window.SF || {};
 
   // Nach einer Schlacht: Zusatz für das Ergebnis-Fenster (Briefe der Kuriere)
   function onBattle(p, result) {
+    if (p && p.kind === 'queen' && step() === 'seals') {
+      if (result !== 'boarded') return '<p class="muted small">Die Korsarenkönigin zieht sich ins Korsarennest zurück. Segle ein Stück weg und komm wieder – dann stellt sie sich erneut.</p>';
+      return '<p>In der Kajüte der Königin, unter ihrem Kopfkissen: ein rosa schimmerndes <b>Muschelsiegel</b>! „Na gut“, knurrt sie. „Aber das Gold in der Stadt gehört mir!“</p>' + addSeal('queen');
+    }
     if (p && p.kind === 'baron' && step() === 'baron' && result !== 'boarded') {
       return `<p class="muted small">Die „Goldene Gier“ zieht sich in den Hafen der Festung zurück. Neuer Versuch: Fahr vor die
         <b>Bernsteinfestung</b> und tippe auf <b>„Goldene Gier herausfordern“</b>.</p>`;
@@ -461,6 +503,10 @@ window.SF = window.SF || {};
 
   // Nach dem Tauchen: das Codebuch aus dem Wrack (nur wenn man heil wieder oben ist)
   function onDive(site, ok) {
+    if (site === 'lagoon' && step() === 'seals' && !seals().lagoon) {
+      if (!ok) return '<p class="muted small">Ganz unten, zwischen den Korallen, hast du etwas Rosafarbenes leuchten sehen – aber die Luft hat nicht gereicht. Tauch noch einmal!</p>';
+      return '<p>Ganz unten in der Lagune, in einer riesigen Muschel, leuchtet es rosa: ein <b>Muschelsiegel</b>! Du bringst es heil nach oben.</p>' + addSeal('lagoon');
+    }
     if (site !== 'reef' || step() !== 'codebook') return '';
     if (!ok) return '<p class="muted small">Das Wrack hast du gesehen – aber ohne Luft kommst du nicht an das Codebuch. Tauche noch einmal und tauch rechtzeitig auf!</p>';
     SF.story.setStep('find-fort', 'Das Codebuch aus dem Wrack am Riff: Die Bernsteinfestung liegt auf einer Insel im Nordwesten.');
@@ -608,6 +654,7 @@ window.SF = window.SF || {};
       SF.story.setStep('water', 'Neu-Dublone ist gegründet! Die Siedler brauchen Trinkwasser.');
       SF.sound.play('fanfare');
       return {
+        art: 'smaragd',
         title: `${SF.icon('flag')} Neu-Dublone`,
         html: `<p>Der Anker fällt in glasklares Wasser. Ein Schiff nach dem anderen läuft in die Bucht ein, und am Abend brennen dreißig Lagerfeuer am Strand.</p>
           <p>Bäckerin Berta rammt den alten Wegweiser in den Sand, malt vier Buchstaben davor und tritt zurück: <b>„Neu-Port Dublone“</b>.
@@ -664,12 +711,187 @@ window.SF = window.SF || {};
     SF.story.play(ending3Scenes(), () => SF.finale.credits());
   }
 
+  // ---------- Kapitel 8: Die versunkene Stadt ----------
+
+  const SEALS = {
+    lagoon: { name: 'Siegel der Lagune', todo: 'in der <b>Türkislagune</b> tauchen', place: 'lagoon', map: 'emerald' },
+    bermuda: { name: 'Siegel des Sturms', todo: 'im <b>Bermuda-Dreieck</b> der Alten See (durch das Sturmtor)', place: 'bermuda', map: 'old' },
+    queen: { name: 'Siegel der Königin', todo: 'die <b>Korsarenkönigin</b> am Korsarennest entern', place: 'corsairnest', map: 'emerald' },
+  };
+  const seals = () => {
+    const f = SF.state.story.flags;
+    if (!f.seals || typeof f.seals !== 'object') f.seals = {};
+    return f.seals;
+  };
+  const sealCount = () => Object.keys(SEALS).filter(k => seals()[k]).length;
+
+  function sealText() {
+    const left = Object.keys(SEALS).filter(k => !seals()[k]);
+    return `Muschelsiegel: ${sealCount()} von 3.${left.length ? ` Noch: ${left.map(k => SEALS[k].todo).join(', ')}.` : ''}`;
+  }
+
+  // Ziel auf der Karte: das nächste fehlende Siegel auf dieser Karte, sonst das Sturmtor zur anderen Karte
+  function sealGoal() {
+    const map = SF.world.map();
+    const left = Object.keys(SEALS).filter(k => !seals()[k]);
+    const here = left.find(k => SEALS[k].map === map);
+    if (here) return SEALS[here].place;
+    if (!left.length) return '';
+    return map === 'old' ? 'stormgate' : 'northgate';
+  }
+
+  // Siegel gefunden; gibt HTML zum Anhängen zurück (beim dritten: weiter zum Tor)
+  function addSeal(id) {
+    if (!SEALS[id] || seals()[id] || step() !== 'seals') return '';
+    seals()[id] = true;
+    SF.sound.play('discover');
+    const n = sealCount();
+    if (n >= 3) {
+      SF.story.setStep('city', 'Alle drei Muschelsiegel gefunden! Das Tor von Alt-Dublone liegt in der Türkislagune.');
+      return '<p><b>Das dritte Muschelsiegel!</b> Alle drei beginnen zu leuchten und summen leise, als würden sie singen. „Zur Türkislagune“, flüstert der Klabautermann. „Schnell.“</p>';
+    }
+    SF.story.log(`${SEALS[id].name} gefunden (${n} von 3).`);
+    return `<p class="muted small">${SEALS[id].name}: ${n} von 3 Muschelsiegeln.</p>`;
+  }
+
+  // Bermuda-Dreieck entdeckt (js/finale.js): dabei liegt vielleicht das Siegel des Sturms
+  function bermudaSeal() {
+    if (step() !== 'seals' || seals().bermuda) return '';
+    return '<p>Zwischen den Perlen in der Truhe liegt noch etwas: ein rosa schimmerndes <b>Muschelsiegel</b> – vom Sturm vor langer Zeit hierher getragen.</p>' + addSeal('bermuda');
+  }
+
+  // Unterwegs an einem besonderen Ort (schon einmal entdeckt): { title, html, art } oder null
+  function nearby() {
+    const s = SF.state;
+    if (!s.pos || s.docked || step() !== 'seals' || seals().bermuda || SF.world.map() !== 'old' || !s.visited.bermuda) return null;
+    const b = SF.world.placeById.bermuda;
+    if (Math.hypot(s.pos.x - b.x, s.pos.y - b.y) > 170) return null;
+    return { art: 'irrlicht', title: `${SF.icon('compass')} Das Bermuda-Dreieck`, html: `<p>Der Kompass dreht sich wieder wie verrückt. Diesmal weißt du, wonach du suchst:
+      Ein Strudel öffnet sich, und ganz unten schimmert es rosa – ein <b>Muschelsiegel</b>! Mit dem Enterhaken fischst du es heraus.</p>${addSeal('bermuda')}` };
+  }
+
+  const QUEEN_RANGE = 200;
+  const QUEEN_LEAVE = 320;
+
+  function queenShip() {
+    const q = SF.world.placeById.corsairnest;
+    return { id: 'queen', kind: 'queen', name: 'Die Korsarenkönigin', x: q.x, y: q.y, cool: 0 };
+  }
+
+  // Stellt sich die Korsarenkönigin? (nach einer Niederlage oder Flucht erst wieder, wenn man ein Stück weg war)
+  function queenReady() {
+    const s = SF.state;
+    if (step() !== 'seals' || seals().queen || !s.pos || s.docked || SF.world.map() !== 'emerald') return false;
+    const q = SF.world.placeById.corsairnest;
+    const d = Math.hypot(s.pos.x - q.x, s.pos.y - q.y);
+    if (d > QUEEN_LEAVE) s.story.flags.nestLeft = true;
+    return d <= QUEEN_RANGE && s.story.flags.nestLeft !== false;
+  }
+
+  function afterQueen(result) {
+    if (result !== 'boarded') SF.state.story.flags.nestLeft = false;
+  }
+
+  // Ist man mit allen Siegeln an der Türkislagune?
+  function cityReady() {
+    const s = SF.state;
+    if (step() !== 'city' || !s.pos || s.docked || SF.world.map() !== 'emerald') return false;
+    const l = SF.world.placeById.lagoon;
+    return Math.hypot(s.pos.x - l.x, s.pos.y - l.y) <= 170;
+  }
+
+  function cityScenes() {
+    return [
+      { art: 'altdublone', sound: 'bell', text: `<p>Du hältst die drei Siegel über das Wasser. Sie leuchten heller und heller – und tief unten in der Lagune öffnet sich
+        ein <b>Tor aus Licht</b>. Kuppeln, Säulen und Türme schimmern herauf: <b>Alt-Dublone</b>!</p>` },
+      { art: 'geist', sound: 'sinister', text: `<p>Da beginnt der Klabautermann zu wachsen. Er leuchtet türkis, und auf einmal trägt er einen alten Kapitänshut.
+        „Ich muss dir etwas sagen, ${name()}. Ich war der Schiffsjunge auf dem <b>letzten Schiff</b>, das aus Alt-Dublone entkam.“</p>` },
+      { art: 'tresor', text: `<p>„Wir hatten nur eine einzige Münze dabei: die <b>Goldene Dublone</b>. Mit ihr haben wir <b>Port Dublone</b> gegründet – und ich habe
+        geschworen, auf sie aufzupassen. Deshalb wohne ich auf Schiffen. Deshalb habe ich dir geholfen, sie zurückzuholen.“</p>` },
+      { art: 'altdublone', last: 'Entscheiden …', text: `<p>„Unten liegt der Schatz der Stadt. Und die Leute von Alt-Dublone sind immer noch da – sie können erst gehen, wenn jemand
+        das Gold <b>freiwillig zurücklässt</b>. Du darfst entscheiden, Käpt’n. Ich bin dir nicht böse, egal wie.“</p>` },
+    ];
+  }
+
+  function endingTreasure() {
+    return [
+      { art: 'schatz', sound: 'fanfare', text: `<p>Du tauchst hinab und füllst die Laderäume, bis das Schiff tief im Wasser liegt. So viel Gold hat noch kein Kapitän gesehen!</p>
+        <p>Über der Lagune seufzt es leise. Das Tor schließt sich, und die Lichter der Stadt verlöschen eins nach dem anderen.</p>` },
+      { art: 'fest', sound: 'bell', text: '<p>In Neu-Dublone wird gefeiert, als gäbe es kein Morgen. Du bezahlst die Hafenbank, die Kneipe und Bertas neuen Ofen – alles auf einmal.</p>' },
+      { art: 'klabauter', last: 'Zum Abspann', text: `<p>„Reich bist du jetzt“, sagt der Klabautermann. Er ist wieder klein und trägt seinen gelben Hut. „Pass gut darauf auf, Käpt’n.
+        Die Leute von Alt-Dublone haben das nicht geschafft.“</p><p>Dann grinst er. „Aber du bist ja nicht wie die.“</p>` },
+    ];
+  }
+
+  function endingFree() {
+    return [
+      { art: 'altdublone', sound: 'bell', text: '<p>Du lässt die drei Siegel ins Wasser fallen und legst die Krone des Krakenkönigs dazu. <b>„Wir brauchen euer Gold nicht.“</b></p>' },
+      { art: 'frei', sound: 'fanfare', text: `<p>Aus der Lagune steigt ein Schiff aus Licht. An Deck winken dreihundert Jahre alte Seeleute – frei! Es segelt hinauf
+        in den Himmel, zwischen die Sterne, und wird zu einem neuen Sternbild.</p>` },
+      { art: 'klabauter', last: 'Zum Abspann', text: `<p>Der Klabautermann wischt sich eine Träne aus dem Bart. „Danke, ${name()}. Mein Versprechen ist erfüllt – ich könnte jetzt
+        mit ihnen gehen.“</p><p>Er schaut zum Himmel, dann zu dir. „Ach was. Ich bleibe. Auf einem guten Schiff wohnt immer ein Klabautermann!“</p>
+        <p class="muted small">Zum Dank: das <b>Sternensegel</b> und die Galionsfigur <b>Goldener Stern</b> (im Laden zum Anlegen).</p>` },
+    ];
+  }
+
+  // Das Tor öffnen: Bildergeschichte, Entscheidung, Ende, Abspann; done danach (zurück zur Seekarte)
+  function openCity() {
+    if (step() !== 'city') return false;
+    SF.story.play(cityScenes(), async () => {
+      const choice = await SF.ui.dialog({
+        art: 'altdublone',
+        title: 'Deine Entscheidung',
+        html: `<p>Hebst du den <b>Schatz von Alt-Dublone</b> – oder lässt du das Gold zurück, damit die Leute der Stadt <b>endlich frei</b> sind?</p>
+          <p class="muted small">Beides beendet Kapitel 8. Die Entscheidung kann man nicht rückgängig machen.</p>`,
+        buttons: [{ label: `${SF.icon('chest')} Den Schatz heben`, value: 'treasure' }, { label: `${SF.icon('star')} Die Stadt erlösen`, value: 'free', kind: 'primary' }],
+      });
+      const scenes = finishCity(choice === 'treasure' ? 'treasure' : 'free');
+      SF.story.play(scenes, () => SF.finale.credits());
+    });
+    return true;
+  }
+
+  // Ende von Kapitel 8 anwenden; gibt die Bildergeschichte zurück
+  function finishCity(choice) {
+    const s = SF.state;
+    if (step() === 'city') {
+      if (choice === 'treasure') {
+        SF.amber.add(400);
+        SF.story.setStep('done4', 'Den Schatz von Alt-Dublone gehoben – der reichste Kapitän der beiden Meere.');
+      } else {
+        SF.amber.add(120);
+        s.pearls = (s.pearls || 0) + 10;
+        s.stats.pearls = (s.stats.pearls || 0) + 10;
+        if (SF.cosmetics) { SF.cosmetics.grant('sail-stars'); SF.cosmetics.grant('head-star'); }
+        SF.story.setStep('done4', 'Alt-Dublone erlöst – die alte Crew segelt als Sternbild über den Himmel.');
+      }
+      s.story.flags.ending4 = choice;
+      SF.meta.set('finished4', true);
+      SF.track(choice === 'treasure' ? 'seefahrer-ende-schatz' : 'seefahrer-ende-erloest');
+      SF.save();
+    }
+    return s.story.flags.ending4 === 'treasure' ? endingTreasure() : endingFree();
+  }
+
   // Neuigkeit, die beim nächsten Blick auf die Seekarte als Fenster erscheint (einmal)
   function news() {
     const f = SF.state.story.flags;
+    if (f.news === 'crown') {
+      delete f.news;
+      return {
+        art: 'geist',
+        button: 'Zum Perlenhafen!',
+        title: `${SF.icon('star')} Die Krone leuchtet`,
+        html: `<p>In der Nacht wirst du wach: Die kleine goldene <b>Krone des Krakenkönigs</b> auf deinem Tisch leuchtet türkis. Auf ihrer Innenseite
+          erscheint eine Gravur, die vorher nicht da war: ein Stadttor unter Wasser – und das Wort <b>„Alt-Dublone“</b>.</p>
+          <p>Der Klabautermann starrt die Krone an und sagt kein einziges Wort. So hast du ihn noch nie gesehen.</p>
+          <p class="muted small">Kapitel 8: Die versunkene Stadt</p>`,
+      };
+    }
     if (f.news === 'winter') {
       delete f.news;
       return {
+        art: 'eis',
         title: `${SF.icon('ice')} Das Eis kommt`,
         html: `<p>Am Morgen knirscht es am Rumpf: <b>Eisschollen</b> – mitten in der Alten See! Der Klabautermann hält den Finger in den Wind.</p>
           <p>„Das Eismeer wächst, Käpt’n. Jeden Tag ein Stück weiter nach Süden. Wenn das so weitergeht, friert <b>Port Dublone</b> zu –
@@ -681,6 +903,7 @@ window.SF = window.SF || {};
     if (f.news !== 'jail') return null;
     delete f.news;
     return {
+      art: 'kerker',
       title: `${SF.icon('scroll')} Post aus Port Dublone`,
       html: `<p>Eine Möwe landet auf der Reling, am Bein eine Nachricht von Hafenmeister Hinnerk:</p>
         <p><i>„Käpt’n ${name()}! Long John sitzt bei uns im <b>Hafenkerker</b> und redet wirres Zeug – er sei nur ‚die Hand‘ gewesen, und der ‚Kopf‘ laufe
@@ -696,6 +919,11 @@ window.SF = window.SF || {};
       st.step = 'hire-cook';
       st.flags.chapter2 = true;
     }
+    if (st.step === 'done3') {
+      st.step = 'crown';
+      st.flags.news = 'crown';
+      SF.story.log('Die Krone des Krakenkönigs leuchtet und zeigt eine versunkene Stadt: Alt-Dublone.');
+    }
     if (st.step === 'done2') {
       st.step = 'winter';
       st.flags.news = 'winter';
@@ -710,5 +938,7 @@ window.SF = window.SF || {};
 
   SF.chapter = { PEOPLE, CLUES, LETTERS, BARON_RANGE, BARON_LEAVE, tavern, act, onDiscover, onIsland, onDock, accuse, suspects, clue, clueCount, addClue, migrate, rumor, who, hireable,
     letters, onBattle, onDive, baronShip, baronReady, afterBaron, baronWaiting, challengeBaron, ending2, ending2Scenes, news,
-    NEED, supplies, travel, gateOpen, passGate, crossingScenes, onArrive, krakenShip, krakenReady, afterKraken, ending3, ending3Scenes, KRAKEN_RANGE, KRAKEN_LEAVE };
+    NEED, supplies, travel, gateOpen, passGate, crossingScenes, onArrive, krakenShip, krakenReady, afterKraken, ending3, ending3Scenes, KRAKEN_RANGE, KRAKEN_LEAVE,
+    SEALS, seals, sealCount, sealText, sealGoal, addSeal, bermudaSeal, nearby, queenShip, queenReady, afterQueen, QUEEN_RANGE, QUEEN_LEAVE,
+    cityReady, cityScenes, openCity, finishCity, endingTreasure, endingFree };
 })();

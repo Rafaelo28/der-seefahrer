@@ -201,6 +201,7 @@ window.SF = window.SF || {};
     { id: 'lagoon', name: 'Türkislagune', icon: 'coral', dive: true, reward: 30, x: 2330, y: 660 },
     { id: 'northgate', name: 'Sturmtor', icon: 'wind', open: true, gate: 'old', x: 1600, y: 100 },
     { id: 'krakenlair', name: 'Krakengrund', icon: 'kraken', open: true, x: 520, y: 380 },
+    { id: 'corsairnest', name: 'Korsarennest', icon: 'skull', open: true, x: 3000, y: 1880 }, // Kapitel 8: die Korsarenkönigin
   ];
   ISLANDS.length = 0;
   ISLANDS.push(...ISLANDS1);

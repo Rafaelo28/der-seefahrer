@@ -26,6 +26,9 @@ window.SF = window.SF || {};
       sail: '#1f8a5a', names: ['Smaragd-Sina', 'Papageien-Paule', 'Kokos-Karl', 'Muschel-Marta'] },
     kraken: { name: 'Der Krakenkönig', ship: 'galleon', hp: 320, cannons: 8, aim: 0.06, delay: 0.5, speed: 44, bounty: 600, cargo: 0,
       sail: '#8a5ac8', names: ['Der Krakenkönig'], boss: true, skin: 'kraken' },
+    // Kapitel 8: die Korsarenkönigin mit einem Muschelsiegel – ihre Galeone sinkt nicht, man muss sie entern
+    queen: { name: 'Die Korsarenkönigin', ship: 'galleon', hp: 260, cannons: 7, aim: 0.05, delay: 0.35, speed: 62, bounty: 250, cargo: 4,
+      sail: '#1f8a5a', names: ['Die Korsarenkönigin'], boss: true, noSink: true },
   };
 
   // Gebiete: Mittelpunkt, Radius, welche Piraten, wie viele gleichzeitig
