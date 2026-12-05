@@ -44,6 +44,7 @@ window.SF = window.SF || {};
       seaTime: 0,          // Sekunden auf See (für Tage und Preise)
       flotsam: [],         // Treibgut auf der Karte: [{ x, y, kind }]
       pirates: [],         // Piraten auf der Karte (js/pirates.js)
+      encounters: { clock: 0, next: 150, last: [], seen: {}, riddle: 0 }, // Begegnungen auf See (js/encounter.js)
       pirateClock: {},     // ab wann ein Gebiet wieder einen Piraten bekommt (Sekunden auf See)
       islands: {},         // Inseln: { ortId: { best: Bestzeit in s, wins } } (js/island.js)
       pearls: 0,           // Perlen (nur für Cosmetics, js/dive.js)
@@ -149,6 +150,7 @@ window.SF = window.SF || {};
     if (typeof s.fog !== 'string') s.fog = '';
     if (s.map !== 'emerald') s.map = 'old';
     if (!s.fogs || typeof s.fogs !== 'object') s.fogs = {};
+    if (!s.encounters || typeof s.encounters !== 'object') s.encounters = { clock: 0, next: 150, last: [], seen: {}, riddle: 0 };
     if (typeof s.docked !== 'string') s.docked = '';
     s.amber = Math.max(0, Math.floor(num(s.amber, 0)));
     s.food = Math.max(0, num(s.food, 0));

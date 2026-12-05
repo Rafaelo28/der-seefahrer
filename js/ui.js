@@ -46,7 +46,8 @@ window.SF = window.SF || {};
     return new Promise(resolve => {
       const layer = $('dialog-layer');
       const buttons = opts.buttons || [{ label: 'OK', value: true, kind: 'primary' }];
-      layer.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      layer.innerHTML = `<div class="dialog${opts.art ? ' has-art' : ''}" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        ${opts.art && SF.art ? `<div class="dialog-art">${SF.art.draw(opts.art)}</div>` : ''}
         ${opts.title ? `<h2 id="dialog-title">${opts.title}</h2>` : ''}
         <div class="dialog-body">${opts.html || ''}</div>
         ${opts.input ? `<textarea class="dialog-input" rows="${opts.rows || 4}" placeholder="${opts.placeholder || ''}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"${opts.readonly ? ' readonly' : ''}>${opts.value || ''}</textarea>` : ''}

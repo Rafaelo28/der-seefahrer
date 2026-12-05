@@ -24,6 +24,7 @@ const R = path.join(__dirname, '..', 'js') + '/';
 const load = (...names) => names.forEach(n => require(R + n + '.js'));
 // Symbole braucht fast jede Anzeige: immer mitladen
 require(R + 'icons.js');
+require(R + 'art.js'); // Bilder der Geschichte (rechnen erst beim Zeichnen)
 
 let failed = 0;
 let passed = 0;

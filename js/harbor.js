@@ -204,7 +204,7 @@ window.SF = window.SF || {};
       return `<span class="cos-swatch" style="background:${x.value || def}"></span>`;
     };
     const rows = C.SLOTS.map(sl => `<div class="cos-slot"><div class="cos-slot-name">${sl.name}</div><div class="cos-items">${
-      C.ITEMS.filter(x => x.slot === sl.id).map(x => {
+      C.ITEMS.filter(x => x.slot === sl.id && (!x.reward || C.owns(x.id))).map(x => {
         const owned = C.owns(x.id);
         const active = on[sl.id] === x.id;
         const label = active ? `${SF.icon('check')} an` : owned ? 'Anlegen' : `${SF.icon('pearl')} ${x.price}`;

@@ -63,7 +63,7 @@ window.SF = window.SF || {};
     SF.ui.show('sea');
     // Neuigkeiten aus der Story (z. B. Post nach dem ersten Ende)
     const news = SF.chapter ? SF.chapter.news() : null;
-    if (news) setTimeout(() => SF.ui.dialog({ title: news.title, html: news.html, buttons: [{ label: 'Auf nach Port Dublone!', value: true, kind: 'primary' }] }), 500);
+    if (news) setTimeout(() => SF.ui.dialog({ art: news.art, title: news.title, html: news.html, buttons: [{ label: news.button || 'Auf nach Port Dublone!', value: true, kind: 'primary' }] }), 500);
     resize();
     cam.x = s.pos.x;
     cam.y = s.pos.y;
@@ -101,6 +101,25 @@ window.SF = window.SF || {};
       return;
     }
     // Kapitel 7: der Krakenkönig am Krakengrund
+    // Kapitel 8: die Korsarenkönigin am Korsarennest, das Tor von Alt-Dublone, das Siegel im Bermuda-Dreieck
+    if (SF.chapter && SF.battleView && !SF.battleView.busy() && SF.chapter.queenReady()) {
+      SF.battleView.start(SF.chapter.queenShip());
+      return;
+    }
+    if (SF.chapter && $('dialog-layer').hidden && SF.chapter.cityReady()) {
+      SF.voyage.setCourse([]);
+      SF.chapter.openCity();
+      return;
+    }
+    if (SF.chapter && $('dialog-layer').hidden) {
+      const near = SF.chapter.nearby();
+      if (near) {
+        SF.voyage.setCourse([]);
+        SF.sound.play('fanfare');
+        SF.ui.dialog({ art: near.art, title: near.title, html: near.html, buttons: [{ label: 'Weiter', value: true, kind: 'primary' }] });
+        return;
+      }
+    }
     if (SF.chapter && SF.battleView && !SF.battleView.busy() && SF.chapter.krakenReady()) {
       SF.battleView.start(SF.chapter.krakenShip());
       return;
@@ -109,6 +128,14 @@ window.SF = window.SF || {};
       const attacker = SF.pirates.step(dt);
       if (attacker) {
         SF.battleView.start(attacker);
+        return;
+      }
+    }
+    // Begegnungen auf See (js/encounter.js) – nur, wenn gerade kein Fenster offen ist
+    if (SF.encounter && !encounterOpen && $('dialog-layer').hidden) {
+      const ev = SF.encounter.tick(dt, SF.voyage.moving());
+      if (ev) {
+        showEncounter(ev);
         return;
       }
     }
@@ -188,6 +215,7 @@ window.SF = window.SF || {};
   // Texte beim Entdecken der Ziele aus Gamble Klicker
   const DISCOVER_TEXT = {
     stormgate: 'Eine Wand aus Wolken und Blitzen von Horizont zu Horizont. Da kommt kein Schiff durch – jedenfalls nicht ohne guten Grund.',
+    corsairnest: 'Zwischen den Felsen schaukeln Schiffe mit grünen Segeln. Ein Nest voller Korsaren – besser nicht zu lange bleiben!',
     northgate: 'Hier seid ihr herausgekommen. Der Sturm tobt noch immer.',
     spring: 'Dichter Dschungel bis ans Wasser, Papageien kreischen. Irgendwo plätschert es.',
     lagoon: 'Türkises Wasser, so klar, dass man die Muscheln am Grund zählen kann. Hier kann man tauchen!',
@@ -198,6 +226,26 @@ window.SF = window.SF || {};
     dragon: 'Rauch steigt aus den Felsen, irgendwo brüllt etwas. Besser schnell weiter …',
     volcano: 'Schwarzer Rauch steigt aus dem Vulkan, die Luft riecht nach Schwefel.',
   };
+
+  // Eine Begegnung zeigen: Bild, Frage, Antworten – danach geht die Fahrt auf demselben Kurs weiter
+  let encounterOpen = false;
+  async function showEncounter(ev) {
+    encounterOpen = true;
+    const course = SF.state.course.slice();
+    SF.voyage.setCourse([]);
+    SF.sound.play('discover');
+    const choice = await SF.ui.dialog({
+      art: ev.art,
+      title: ev.title,
+      html: ev.text(),
+      buttons: SF.encounter.choices(ev.id).map((c, i) => ({ label: c.label, value: c.id, kind: i === 0 ? 'primary' : '' })),
+    });
+    const html = SF.encounter.resolve(ev.id, choice);
+    SF.save();
+    if (html) await SF.ui.dialog({ art: ev.art, title: ev.title, html, buttons: [{ label: 'Weiter segeln', value: true, kind: 'primary' }] });
+    if (SF.ui.current() === 'sea' && !SF.state.docked && course.length >= 2) SF.voyage.setCourse(course);
+    encounterOpen = false;
+  }
 
   function discover(id, reward) {
     const p = SF.world.placeById[id];

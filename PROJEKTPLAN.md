@@ -328,6 +328,21 @@ grünen Tests, einem Pull Request nach `main` und dem Merge.
       finden, am Krakengrund den **Krakenkönig** versenken (kein Schiff: nicht zu entern, eigene Zeichnung mit
       Fangarmen). Drittes Ende; danach ist das Sturmtor in beide Richtungen offen.
 
+### Stufe 8 – Mehr Geschichte und schönere Bilder
+
+- [x] **Bildergeschichten neu gezeichnet** (`js/art.js`): Himmel mit Sonnenschein, Wasser mit Spiegelung und Glitzern,
+      Laternen, Strahlen, dunkler Rand. Neu gemalt: Tresor, Nacht, leerer Tresor in der Schalterhalle, Bäckerei,
+      Kajüte mit Kerze und Bullauge, Sieg im Morgengrauen, Fest mit Feuerwerk und Lichterketten, Ablegen bei Sonnenaufgang.
+      Die Bilder bewegen sich langsam wie im Film. Story-Fenster haben jetzt oben ein Bild (Kerker, Schmugglerinsel …).
+- [x] **Begegnungen auf See** (`js/encounter.js`): alle zwei bis drei Minuten Fahrt eine von zehn Begegnungen mit Bild und
+      Entscheidung – Schiffbrüchiger, Delfine, Händler im Kanu, Sturm, Meerjungfrau, Flaschenpost mit Rätsel, Irrlichter,
+      Wal, Riesenschildkröte (nur Smaragdsee), freche Möwe. Kleine Folgen: Bernstein, Perlen, Proviant, Rumpf, Ladung,
+      Rückenwind, aufgedeckte Karte. Danach segelt das Schiff auf seinem Kurs weiter.
+- [x] **Kapitel 8 „Die versunkene Stadt“:** Die Krone des Krakenkönigs zeigt Alt-Dublone. Drei Muschelsiegel auf beiden
+      Karten: Tauchen in der Türkislagune, das Bermuda-Dreieck in der Alten See, die Korsarenkönigin am Korsarennest
+      entern. Am Tor erzählt der Klabautermann, wer er wirklich ist – der Schiffsjunge, der die Goldene Dublone nach Port
+      Dublone brachte. Entscheidung: den Schatz heben (400 Bernstein) oder die Stadt erlösen (Sternensegel, Goldener Stern).
+
 ### Feinschliff
 
 - [x] **Schönere Symbole:** Alle Symbole mit Schatten und Glanzlicht; Enterhaken, Seeungeheuer, Drache, Meerjungfrau,

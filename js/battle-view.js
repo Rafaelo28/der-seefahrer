@@ -54,6 +54,15 @@ window.SF = window.SF || {};
           <p class="muted small">Das stimmt: Schieß ihn schwer an, dann <b>entere</b> ihn und besiege Long John.</p>`,
         buttons: [{ label: `${SF.icon('swords')} Auf ihn!`, value: true, kind: 'primary' }],
       });
+    } else if (p.kind === 'queen') {
+      await SF.ui.dialog({
+        art: 'koenigin',
+        title: `${SF.icon('skull')} Die Korsarenkönigin!`,
+        html: `<p>Aus dem Korsarennest gleitet eine Galeone mit grünen Segeln. Am Bug steht eine Frau mit Krone und Augenklappe – um ihren Hals
+          baumelt ein rosa schimmerndes <b>Muschelsiegel</b>.</p><p>„Das Siegel? Hol es dir doch, wenn du kannst!“</p>
+          <p class="muted small">Ihre Galeone sinkt nicht. Schieß sie schwer an und <b>entere</b> sie.</p>`,
+        buttons: [{ label: `${SF.icon('swords')} Auf sie!`, value: true, kind: 'primary' }],
+      });
     } else if (p.kind === 'kraken') {
       await SF.ui.dialog({
         title: `${SF.icon('kraken')} Der Krakenkönig!`,
@@ -207,6 +216,7 @@ window.SF = window.SF || {};
         return;
       }
     }
+    if (pirate.kind === 'queen') SF.chapter.afterQueen(result);
     if (pirate.kind === 'kraken') {
       SF.chapter.afterKraken(result);
       if (result === 'sunk') {

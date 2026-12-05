@@ -29,6 +29,7 @@ window.SF = window.SF || {};
     dutchman: { n: 6, time: 100, amber: 5, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
     // Kapitel 4 und 5: Kurier des Barons und sein Flaggschiff
     courier: { n: 5, time: 75, amber: 3, pool: ['kisten', 'planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz'] },
+    queen: { n: 6, time: 100, amber: 5, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
     corsair: { n: 6, time: 85, amber: 4, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
     baron: { n: 6, time: 105, amber: 6, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
   };
@@ -107,10 +108,10 @@ window.SF = window.SF || {};
     else if (kind === 'shark' || kind === 'courier' || kind === 'corsair') { add.saber(QX + 110, QX + 440, up); add.walker(QX + 60, QX + 200, up); }
     else {
       const lj = kind === 'dutchman';
-      const baron = kind === 'baron';
+      const baron = kind === 'baron' || kind === 'queen'; // die Königin kämpft wie der Baron (drei Treffer, Flaschen)
       // Kapitän: mehrere Treffer, stürmt los wie ein Säbel-Pirat; die Tür ist erst offen, wenn er besiegt ist.
       // Long John und der Baron werfen außerdem Flaschen, wenn man Abstand hält.
-      L.enemies.push({ type: 'boss', boss: true, longjohn: lj, baron, throws: lj || baron, x: QX + 380, y: QUARTER - 60, w: 40, h: 60, vx: -80, x0: QX + 90, x1: QX + 450,
+      L.enemies.push({ type: 'boss', boss: true, longjohn: lj, baron: kind === 'baron', queen: kind === 'queen', throws: lj || baron, x: QX + 380, y: QUARTER - 60, w: 40, h: 60, vx: -80, x0: QX + 90, x1: QX + 450,
         alive: true, lives: lj || baron ? 3 : 2, mode: 'walk', clock: 0, stun: 0, tclock: 2.5, period: baron ? 2.6 : 3 });
       L.locked = true;
       if (!lj) L.roller = { x: QX - 30, period: baron ? 3.2 : 3.6, clock: 2 }; // die Crew rollt Fässer über das Deck
@@ -400,6 +401,7 @@ window.SF = window.SF || {};
     boss: ['0.3.1.2.2.0.0'],
     longjohn: ['1.1.3.3.2.4.1'],
     baron: ['0.5.3.3.1.6.2'], // Zylinder, Monokel, Schnurrbart, Anzug in Gold, Goldkette
+    queen: ['1.4.1.0.2.2.3'], // Krone, Augenklappe, Piratenmantel in Grün, Säbel
     ghost: { walker: ['4.2.0.1.2.5.0', '4.9.0.0.0.5.0'], saber: ['4.1.0.1.2.5.0'], thrower: ['4.9.0.5.3.5.0'] },
   };
 
@@ -410,6 +412,7 @@ window.SF = window.SF || {};
     bluebeard: { sky: ['#182238', '#3a5270', '#8fa4b2'], sea: ['#2c5068', '#132a38'], wood: '#8f6a44', light: '#b08a5c', dark: '#5a3e24', hull: '#4a321c', orb: '', glow: '', cloud: 'rgba(58,72,94,.95)', storm: true },
     courier: 'raider',
     corsair: 'raider',
+    queen: 'shark',
     baron: 'shark',
     dutchman: { sky: ['#05080f', '#111c2e', '#2c4256'], sea: ['#143040', '#08131b'], wood: '#66727c', light: '#8996a0', dark: '#3d474f', hull: '#2f383f', orb: '#eaf2ff', glow: 'rgba(170,220,235,.28)', cloud: 'rgba(120,150,170,.28)', ghost: true },
   };
@@ -436,7 +439,7 @@ window.SF = window.SF || {};
     // jedem Piraten ein Gesicht geben
     const ghost = L.kind === 'dutchman';
     L.enemies.forEach((e, i) => {
-      const set = e.longjohn ? LOOKS.longjohn : e.baron ? LOOKS.baron : e.boss ? LOOKS.boss : (ghost ? LOOKS.ghost : LOOKS)[e.type];
+      const set = e.longjohn ? LOOKS.longjohn : e.baron ? LOOKS.baron : e.queen ? LOOKS.queen : e.boss ? LOOKS.boss : (ghost ? LOOKS.ghost : LOOKS)[e.type];
       e.look = set[i % set.length];
       figure(e.look);
     });

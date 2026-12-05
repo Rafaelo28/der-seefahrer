@@ -4,7 +4,9 @@ load('format', 'state', 'ships', 'cosmetics');
 const C = SF.cosmetics;
 SF.state = SF.createDefaultState();
 
-assert(C.SLOTS.every(sl => C.ITEMS.filter(x => x.slot === sl.id && !x.price).length === 1), 'Jeder Platz hat genau eine kostenlose Sorte');
+assert(C.SLOTS.every(sl => C.ITEMS.filter(x => x.slot === sl.id && !x.price && !x.reward).length === 1), 'Jeder Platz hat genau eine kostenlose Sorte');
+assert(!C.owns('sail-stars') && !C.buy('sail-stars') && C.grant('sail-stars') && C.owns('sail-stars') && C.equip('sail-stars') && !C.grant('sail-stars'), 'Belohnungen aus der Geschichte: nicht zu kaufen, nur geschenkt');
+C.data().owned = C.data().owned.filter(x => x !== 'sail-stars'); C.data().on.sail = 'sail-white';
 assert(C.ITEMS.every(x => x.price >= 0 && x.price <= 30), 'Preise bleiben klein');
 assert(new Set(C.ITEMS.map(x => x.id)).size === C.ITEMS.length, 'Eindeutige IDs');
 assert(Object.keys(C.shipColors()).length === 0, 'Am Anfang: Farben des Schiffstyps');

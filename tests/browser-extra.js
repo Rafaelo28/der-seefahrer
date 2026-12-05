@@ -362,4 +362,22 @@ module.exports = async function (page, label, assert, shot) {
   await page.click('#dialog-layer .btn-primary');
   await shot(page, `neu-dublone-${label}`);
   await noScroll('Neu-Dublone');
+  // Begegnung auf See: Fenster mit Bild und Antworten, danach geht die Fahrt weiter
+  await page.evaluate(() => {
+    const s = SF.state;
+    s.docked = '';
+    s.pirates = [];
+    const h = SF.world.placeById.haven;
+    s.pos = { x: h.x + 200, y: h.y - 150, dx: 1, dy: 0 };
+    SF.sea.open();
+    SF.voyage.setCourse([s.pos.x + 300, s.pos.y]);
+    s.encounters.clock = 999;
+  });
+  await page.waitForSelector('#dialog-layer .dialog-art svg', { timeout: 5000 });
+  await shot(page, `begegnung-${label}`);
+  await noScroll('Begegnung');
+  await page.click('#dialog-layer .btn-primary');
+  await page.waitForSelector('#dialog-layer .dialog-art svg', { timeout: 3000 });
+  await page.click('#dialog-layer .btn-primary');
+  assert(await page.evaluate(() => SF.voyage.moving() && document.getElementById('dialog-layer').hidden && SF.state.encounters.clock < 5), `${label}: Begegnung beantwortet, die Fahrt geht weiter`);
 };
