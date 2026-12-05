@@ -92,7 +92,7 @@ function start() {
   s.pos = { x: b.x + 40, y: b.y };
   const near = C.nearby();
   assert(near && near.html.includes('Muschelsiegel') && C.seals().bermuda && C.nearby() === null, 'Am Bermuda-Dreieck: Siegel des Sturms');
-  assert(step() === 'city' && SF.story.goal() === 'lagoon', 'Alle drei Siegel: weiter zum Tor in der Türkislagune');
+  assert(step() === 'city' && W.map() === 'old' && SF.story.goal() === 'stormgate', 'Alle drei Siegel: weiter zur Türkislagune – in der Alten See zeigt der Pfeil erst zum Sturmtor');
   // zum ersten Mal entdeckt: das Siegel liegt in der Truhe
   start();
   C.act('pearlport', 'mira-crown');
@@ -136,7 +136,7 @@ async function ending(choice) {
     }
     assert(SF.story.goalText() === '' && !C.cityReady() && C.tavern('pearlport')[0].who === 'mira', `${choice}: danach freies Segeln, Mira erinnert sich`);
     C.migrate();
-    assert(step() === 'done4', `${choice}: ganz durchgespielt bleibt ganz durchgespielt`);
+    assert(step() === 'breakout' && SF.state.story.flags.news === 'breakout', `${choice}: danach geht es mit Kapitel 9 weiter (Ausbruch aus dem Kerker)`);
     if (choice === 'free') W.use('old');
   }
 }

@@ -54,6 +54,24 @@ window.SF = window.SF || {};
           <p class="muted small">Das stimmt: Schieß ihn schwer an, dann <b>entere</b> ihn und besiege Long John.</p>`,
         buttons: [{ label: `${SF.icon('swords')} Auf ihn!`, value: true, kind: 'primary' }],
       });
+    } else if (p.kind === 'ljship') {
+      await SF.ui.dialog({
+        art: 'feuerzaehne',
+        title: `${SF.icon('skull')} Long John!`,
+        html: `<p>Zwischen den Feuerzähnen wartet eine Fregatte mit pechschwarzen Segeln. Am Steuer: <b>Long John</b>. „Du schon wieder!
+          Diesmal gewinne ich – und das Stück vom Kompass behalte ich!“</p>
+          <p class="muted small">Seine „Letzte Chance“ sinkt nicht. Schieß sie schwer an und <b>entere</b> sie.</p>`,
+        buttons: [{ label: `${SF.icon('swords')} Auf ihn!`, value: true, kind: 'primary' }],
+      });
+    } else if (p.kind === 'leviathan') {
+      await SF.ui.dialog({
+        art: 'leviathan',
+        title: `${SF.icon('warning')} Der Leviathan!`,
+        html: `<p>Der Schlund brodelt. Dann bricht sie aus der Tiefe: eine <b>Seeschlange</b>, so lang wie zehn Schiffe, mit Augen wie Laternen.
+          Der Baron hat sie mit seinen Tauchglocken aufgeweckt – und sie ist <b>schlecht gelaunt</b>.</p>
+          <p class="muted small">Entern geht nicht. Schieß, bis sie wieder abtaucht – und bleib in Bewegung!</p>`,
+        buttons: [{ label: `${SF.icon('swords')} Feuer frei!`, value: true, kind: 'primary' }],
+      });
     } else if (p.kind === 'queen') {
       await SF.ui.dialog({
         art: 'koenigin',
@@ -217,6 +235,16 @@ window.SF = window.SF || {};
       }
     }
     if (pirate.kind === 'queen') SF.chapter.afterQueen(result);
+    if (pirate.kind === 'ljship') SF.chapter.afterLongJohn(result);
+    if (pirate.kind === 'leviathan') {
+      SF.chapter.afterLeviathan(result);
+      if (result === 'sunk') {
+        // der Leviathan taucht ab: Ende von Kapitel 11 mit Bildergeschichte und Abspann
+        SF.save();
+        setTimeout(() => { b = null; SF.chapter.ending5(); }, 900);
+        return;
+      }
+    }
     if (pirate.kind === 'kraken') {
       SF.chapter.afterKraken(result);
       if (result === 'sunk') {
@@ -395,6 +423,7 @@ window.SF = window.SF || {};
       [-1, 1].forEach(d => { ctx.moveTo(bx, by); ctx.lineTo(bx - s.hx * 26 + d * -s.hy * 16, by - s.hy * 26 + d * s.hx * 16); });
       ctx.stroke();
       if (s.skin === 'kraken') drawKraken(s);
+      else if (s.skin === 'serpent') drawSerpent(s);
       else SF.ships.drawTop(ctx, s.type, s.x, s.y, s.hx, s.hy, SF.battle.SCALE, sway, s.colors);
       if (s.hp < s.maxHp * 0.5) {
         // Rauch aus dem beschädigten Rumpf
@@ -573,6 +602,66 @@ window.SF = window.SF || {};
     ctx.fill();
     ctx.lineWidth = 2.5;
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // Der Leviathan von oben: ein Kopf mit Hörnern und ein langer Leib, der sich hinter ihm schlängelt
+  function drawSerpent(s) {
+    const L = s.len * 0.5;
+    const pts = [];
+    for (let i = 0; i <= 14; i++) {
+      const d = i * L * 0.42;
+      const wave = Math.sin(time * 3 - i * 0.7) * L * 0.35 * Math.min(1, i / 3);
+      pts.push([s.x - s.hx * d - s.hy * wave, s.y - s.hy * d + s.hx * wave]);
+    }
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    [[L * 0.62, '#2a1d10'], [L * 0.5, '#2f7a6a'], [L * 0.18, '#8fd0b8']].forEach(([w, c], pass) => {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = pass === 2 ? w : w;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+    });
+    // Rückenzacken
+    ctx.fillStyle = '#c0392b';
+    for (let i = 2; i < 14; i += 2) {
+      const [x, y] = pts[i];
+      ctx.beginPath();
+      ctx.arc(x, y, L * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Kopf
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.rotate(Math.atan2(s.hy, s.hx));
+    ctx.beginPath();
+    ctx.ellipse(L * 0.25, 0, L * 0.62, L * 0.4, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#2f7a6a';
+    ctx.fill();
+    ctx.strokeStyle = '#2a1d10';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = '#f4f0e6';
+    [-1, 1].forEach(d => {
+      ctx.beginPath();
+      ctx.moveTo(-L * 0.1, d * L * 0.3);
+      ctx.lineTo(-L * 0.55, d * L * 0.62);
+      ctx.lineTo(-L * 0.05, d * L * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(L * 0.42, d * L * 0.2, L * 0.12, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd24a';
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#2a1d10';
+      ctx.beginPath();
+      ctx.ellipse(L * 0.45, d * L * 0.2, L * 0.03, L * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f4f0e6';
+    });
     ctx.restore();
   }
 

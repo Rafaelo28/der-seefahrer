@@ -19,6 +19,7 @@ window.SF = window.SF || {};
     volcano: ['#2e2420', '#8a7a6a', '#5a4a3e'],
     ice: ['#7aa0b8', '#d8eef8', '#ffffff'],
     reef: ['#9a4a52', '#f2a8a0', '#e07a78'],
+    desert: ['#9a7a3a', '#f6e6b0', '#ecc878'], // Weites Meer: Wüsteninsel Sandkrone
     dragon: ['#241414', '#7a6050', '#4a3434'],
   };
 
@@ -64,6 +65,13 @@ window.SF = window.SF || {};
     // Neuigkeiten aus der Story (z. B. Post nach dem ersten Ende)
     const news = SF.chapter ? SF.chapter.news() : null;
     if (news) setTimeout(() => SF.ui.dialog({ art: news.art, title: news.title, html: news.html, buttons: [{ label: news.button || 'Auf nach Port Dublone!', value: true, kind: 'primary' }] }), 500);
+    // Regatta von Rumburg: los geht es beim Ablegen
+    if (SF.regatta && SF.regatta.armed() && SF.world.map() === 'blue' && SF.regatta.go()) {
+      SF.sound.play('horn');
+      setTimeout(() => SF.ui.dialog({ art: 'regatta', title: `${SF.icon('flag')} Die Regatta beginnt!`,
+        html: `<p>Ein Kanonenschuss – los! Segle durch alle <b>acht Bojen</b> rund um Rumburg (die nächste blinkt) und zurück ins <b>Ziel vor dem Hafen</b>.
+          Rekord: <b>${SF.regatta.LIMIT} Sekunden</b>.</p>`, buttons: [{ label: 'Leinen los!', value: true, kind: 'primary' }] }), 300);
+    }
     resize();
     cam.x = s.pos.x;
     cam.y = s.pos.y;
@@ -131,8 +139,29 @@ window.SF = window.SF || {};
         return;
       }
     }
-    // Begegnungen auf See (js/encounter.js) – nur, wenn gerade kein Fenster offen ist
-    if (SF.encounter && !encounterOpen && $('dialog-layer').hidden) {
+    // Regatta: Bojen abfahren
+    if (SF.regatta && SF.regatta.active()) {
+      SF.regatta.step(dt).forEach(e => {
+        if (e.type === 'buoy') { SF.sound.play('coin'); SF.ui.toast(`Boje ${e.n} geschafft!`, 900); }
+        else {
+          SF.sound.play(e.type === 'won' ? 'fanfare' : 'lose');
+          const out = SF.chapter.onRegatta(e.type === 'won', e.t);
+          SF.save();
+          SF.ui.dialog({ art: out.art, title: out.title, html: out.html, buttons: [{ label: 'Weiter', value: true, kind: 'primary' }] });
+        }
+      });
+    }
+    // Kapitel 10 und 11: Long John an den Feuerzähnen, der Leviathan im Schlund
+    if (SF.chapter && SF.battleView && !SF.battleView.busy() && SF.chapter.longJohnReady()) {
+      SF.battleView.start(SF.chapter.longJohnShip());
+      return;
+    }
+    if (SF.chapter && SF.battleView && !SF.battleView.busy() && SF.chapter.leviathanReady()) {
+      SF.battleView.start(SF.chapter.leviathanShip());
+      return;
+    }
+    // Begegnungen auf See (js/encounter.js) – nur, wenn gerade kein Fenster offen ist (und nicht während der Regatta)
+    if (SF.encounter && !encounterOpen && $('dialog-layer').hidden && !(SF.regatta && SF.regatta.active())) {
       const ev = SF.encounter.tick(dt, SF.voyage.moving());
       if (ev) {
         showEncounter(ev);
@@ -214,6 +243,12 @@ window.SF = window.SF || {};
 
   // Texte beim Entdecken der Ziele aus Gamble Klicker
   const DISCOVER_TEXT = {
+    whirlpool: 'Ein riesiger Strudel dreht sich so schnell, dass die Gischt bis zu den Wolken spritzt. Wohin er wohl führt?',
+    whirlout: 'Hier hat dich der Mahlstrom ausgespuckt. Das Wasser dreht sich noch immer im Kreis.',
+    sandkrone: 'Eine Wüsteninsel mitten im Meer! Zwischen den Dünen ragt die Spitze einer uralten Pyramide aus dem Sand.',
+    fireteeth: 'Spitze Vulkane ragen wie Zähne aus dem Meer. Rauch, Asche – und irgendwo dazwischen ein Schiff mit schwarzen Segeln?',
+    kelpwood: 'Riesiger Tang wiegt sich unter dem Rumpf. Hier kommt man nur langsam voran – aber zum Tauchen ist es wunderschön.',
+    schlund: 'Das Wasser ist hier tiefschwarz. Ganz unten leuchtet etwas – und manchmal bebt das ganze Meer.',
     stormgate: 'Eine Wand aus Wolken und Blitzen von Horizont zu Horizont. Da kommt kein Schiff durch – jedenfalls nicht ohne guten Grund.',
     corsairnest: 'Zwischen den Felsen schaukeln Schiffe mit grünen Segeln. Ein Nest voller Korsaren – besser nicht zu lange bleiben!',
     northgate: 'Hier seid ihr herausgekommen. Der Sturm tobt noch immer.',
@@ -299,6 +334,16 @@ window.SF = window.SF || {};
         items.push({ t: 'peak', x: isle.kind === 'dragon' ? cx - r * 0.45 : cx, y: isle.kind === 'dragon' ? cy - r * 0.45 : cy, s: isle.kind === 'dragon' ? 1.6 : 1, smoke: isle.kind === 'volcano' });
       }
       if (isle.fort) items.push({ t: 'fort', x: isle.circles[0][0], y: isle.circles[0][1] });
+      if (isle.ruins) {
+        const [cx, cy, r] = isle.circles[0];
+        items.push({ t: 'pyramid', x: cx - r * 0.25, y: cy + r * 0.1 });
+        isle.circles.slice(1, 4).forEach(c => items.push({ t: 'ruin', x: c[0], y: c[1] }));
+        items.push({ t: 'palm', x: cx + r * 0.35, y: cy - r * 0.2, s: 1 });
+      }
+      if (isle.lighthouse) {
+        const [cx, cy, r] = isle.circles[0];
+        items.push({ t: 'lighthouse', x: cx + r * 0.45, y: cy - r * 0.35 });
+      }
       if (isle.amber) {
         isle.circles.forEach(c => items.push({ t: 'amber', x: c[0] + (rnd() - 0.5) * c[2] * 1.6, y: c[1] + (rnd() - 0.5) * c[2] * 1.6 }));
       }
@@ -321,7 +366,8 @@ window.SF = window.SF || {};
 
   function buildFog() {
     const Wo = SF.world;
-    if (!fogCanvas) {
+    if (!fogCanvas || fogCanvas.width !== Wo.W / FOG_RES || fogCanvas.height !== Wo.H / FOG_RES) {
+      // neu anlegen (auch, wenn die Karte eine andere Größe hat)
       fogCanvas = document.createElement('canvas');
       fogCanvas.width = Wo.W / FOG_RES;
       fogCanvas.height = Wo.H / FOG_RES;
@@ -401,6 +447,30 @@ window.SF = window.SF || {};
     ctx.lineCap = 'round';
     ctx.stroke();
 
+    // Tangwald (Weites Meer): bremst das Schiff – grünbraune Flecken mit wehenden Tangfäden
+    (Wo.MAPS[Wo.map()].slow || []).forEach(([cx, cy, rx, ry], zi) => {
+      if (cx + rx < x0 || cx - rx > x1 || cy + ry < y0 || cy - ry > y1) return;
+      ctx.fillStyle = 'rgba(70,100,40,.32)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(60,90,30,.55)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const r = Wo.seeded(900 + zi);
+      for (let k = 0; k < (rx * ry) / 9000; k++) {
+        const a = r() * Math.PI * 2;
+        const d = Math.sqrt(r());
+        const kx = cx + Math.cos(a) * rx * d * 0.92;
+        const ky = cy + Math.sin(a) * ry * d * 0.92;
+        const sway = Math.sin(time * 1.2 + k) * 4;
+        ctx.moveTo(kx, ky);
+        ctx.quadraticCurveTo(kx + 6 + sway, ky - 8, kx + sway, ky - 18);
+      }
+      ctx.stroke();
+    });
+
     // Inseln (nur die sichtbaren)
     Wo.ISLANDS.forEach((isle, idx) => {
       const b = isle.box;
@@ -420,6 +490,35 @@ window.SF = window.SF || {};
       });
       deco[idx].forEach(d => drawDeco(d));
     });
+
+    // Regatta: Bojen (die nächste blinkt) und das Ziel
+    if (SF.regatta && SF.regatta.active() && Wo.map() === 'blue') {
+      const r = SF.regatta.data();
+      SF.regatta.BUOYS.forEach(([bx, by], i) => {
+        if (i < r.i) return;
+        const last = i === SF.regatta.BUOYS.length - 1;
+        const nextOne = i === r.i;
+        if (nextOne) {
+          ctx.strokeStyle = `rgba(255,220,90,${0.5 + Math.sin(time * 6) * 0.4})`;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(bx, by, SF.regatta.RADIUS, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = last ? '#2e8b57' : i % 2 ? '#f4f0e6' : '#c0392b';
+        ctx.strokeStyle = '#2a1d10';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(bx, by + Math.sin(time * 2 + i) * 2, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = last ? '#fff' : '#2a1d10';
+        ctx.font = '800 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(last ? 'Z' : String(i + 1), bx, by + 1);
+      });
+    }
 
     // Häfen: Steg
     Wo.PLACES.forEach(p => {
@@ -480,6 +579,35 @@ window.SF = window.SF || {};
         ctx.fillRect(mx - 190, my - 190, 380, 380);
       }
     }
+
+    // Mahlstrom: ein Strudel aus Spiralarmen, der sich dreht; der Schlund: ein dunkles Loch im Meer
+    Wo.PLACES.forEach(p => {
+      if ((p.id !== 'whirlpool' && p.id !== 'whirlout' && p.id !== 'schlund') || p.x < x0 - 200 || p.x > x1 + 200 || p.y < y0 - 200 || p.y > y1 + 200) return;
+      const dark = p.id === 'schlund';
+      const g = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 120);
+      g.addColorStop(0, dark ? 'rgba(4,10,24,.9)' : 'rgba(10,40,70,.7)');
+      g.addColorStop(1, 'rgba(10,40,70,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 120, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = dark ? 'rgba(140,240,220,.35)' : 'rgba(255,255,255,.55)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      const spin = time * (dark ? 0.6 : 1.6);
+      for (let arm = 0; arm < 4; arm++) {
+        ctx.beginPath();
+        for (let k = 0; k <= 24; k++) {
+          const t = k / 24;
+          const a = spin + arm * Math.PI / 2 + t * 4.2;
+          const r = 12 + t * 100;
+          const x = p.x + Math.cos(a) * r;
+          const y = p.y + Math.sin(a) * r * 0.85;
+          if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      }
+    });
 
     // Nebel (unbekannte Karte)
     ctx.imageSmoothingEnabled = true;
@@ -650,6 +778,53 @@ window.SF = window.SF || {};
         for (let i = 0; i < 5; i++) ctx.arc(d.x + (i % 3) * 16 - 16, d.y + Math.floor(i / 3) * 14, 10, 0, Math.PI * 2);
         ctx.fill();
         break;
+      case 'pyramid':
+        // Wüsteninsel: eine alte Pyramide mit Schattenseite
+        ctx.fillStyle = '#e0c070';
+        ctx.beginPath();
+        ctx.moveTo(d.x - 46, d.y + 16);
+        ctx.lineTo(d.x, d.y - 40);
+        ctx.lineTo(d.x + 46, d.y + 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#b8944a';
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y - 40);
+        ctx.lineTo(d.x + 46, d.y + 16);
+        ctx.lineTo(d.x + 8, d.y + 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(90,60,20,.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let k = 1; k < 4; k++) { const y = d.y - 40 + k * 14; const w = k * 11.5; ctx.moveTo(d.x - w, y); ctx.lineTo(d.x + w, y); }
+        ctx.stroke();
+        break;
+      case 'ruin':
+        ctx.fillStyle = '#d8c8a0';
+        [[-10, 22], [0, 30], [10, 16]].forEach(([dx, h]) => ctx.fillRect(d.x + dx - 3, d.y - h, 6, h));
+        ctx.fillRect(d.x - 14, d.y - 30, 18, 4);
+        break;
+      case 'lighthouse': {
+        // Leuchtturm mit Lichtkegel, der sich langsam dreht
+        const a = time * 0.8;
+        ctx.fillStyle = 'rgba(255,230,140,.22)';
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y - 44);
+        ctx.arc(d.x, d.y - 44, 120, a - 0.18, a + 0.18);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#f4f0e6';
+        ctx.fillRect(d.x - 7, d.y - 40, 14, 40);
+        ctx.fillStyle = '#c0392b';
+        ctx.fillRect(d.x - 7, d.y - 30, 14, 8);
+        ctx.fillRect(d.x - 7, d.y - 14, 14, 8);
+        ctx.fillStyle = '#ffd27a';
+        ctx.fillRect(d.x - 5, d.y - 50, 10, 10);
+        ctx.fillStyle = '#34363b';
+        ctx.fillRect(d.x - 8, d.y - 54, 16, 4);
+        break;
+      }
       case 'fort':
         // Bernsteinfestung: Mauer mit Zinnen, Turm und gelber Fahne
         ctx.fillStyle = '#8a8f96';
@@ -785,8 +960,9 @@ window.SF = window.SF || {};
       const rel = s.pos.dx * w.x + s.pos.dy * w.y;
       SF.setText($('hud-wind-text'), crazy ? 'Kompass spinnt!' : rel > 0.35 ? 'Rückenwind' : rel < -0.35 ? 'Gegenwind' : 'Seitenwind');
     }
-    SF.setHTML($('sea-goal'), SF.story.goalText() ? `${SF.icon('compass')} ${SF.story.goalText()}` : '');
-    $('sea-goal').hidden = !SF.story.goalText();
+    const goalText = SF.regatta && SF.regatta.active() ? SF.regatta.status() : SF.story.goalText(); // während der Regatta: Bojen und Zeit
+    SF.setHTML($('sea-goal'), goalText ? `${SF.icon(SF.regatta && SF.regatta.active() ? 'flag' : 'compass')} ${goalText}` : '');
+    $('sea-goal').hidden = !goalText;
     const near = SF.world.placeNear(s.pos.x, s.pos.y, 130, p => p.harbor);
     $('sea-dock').hidden = !near;
     if (near) SF.setHTML($('sea-dock'), `${SF.icon('anchor')} ${near.name} anlaufen`);
@@ -799,6 +975,7 @@ window.SF = window.SF || {};
     // Sturmtor: Übergang zur anderen Karte (wenn die Story es erlaubt)
     const gate = !SF.voyage.moving() && SF.chapter ? SF.world.placeNear(s.pos.x, s.pos.y, 180, p => SF.chapter.gateOpen(p)) : null;
     $('sea-gate').hidden = !gate;
+    if (gate) SF.setHTML($('sea-gate'), `${SF.icon('wind')} ${gate.id === 'whirlpool' ? 'In den Mahlstrom segeln' : gate.id === 'whirlout' ? 'Durch den Mahlstrom zurück' : 'Durch das Sturmtor segeln'}`);
     $('hud-pearls').hidden = !s.pearls;
     if (s.pearls) SF.setHTML($('hud-pearls'), `${SF.icon('pearl')}${s.pearls}`);
     if (isle) {
@@ -1016,9 +1193,14 @@ window.SF = window.SF || {};
       SF.sound.play('tap');
       SF.voyage.setCourse([]);
       const first = SF.story.step() === 'exodus';
-      const ok = await SF.ui.confirm('Durch das Sturmtor segeln?', first
+      const whirl = gate.id === 'whirlpool' || gate.id === 'whirlout';
+      const intoBlue = gate.id === 'whirlpool' && SF.story.step() === 'maelstrom';
+      const ok = await SF.ui.confirm(whirl ? 'In den Mahlstrom segeln?' : 'Durch das Sturmtor segeln?', first
         ? '<p>Hinter dem Sturmtor liegt eine <b>neue Karte</b>. Die Alte See mit Port Dublone, der Bernsteinbucht und der Schmugglerinsel lässt du zurück – erst viel später gibt es einen Weg zurück.</p><p>Schiff, Crew, Bernstein, Ladung und Perlen kommen mit.</p>'
-        : `<p>Durch das Sturmtor in die <b>${SF.world.MAPS[gate.gate].name}</b> segeln?</p>`, 'Durch das Sturmtor!');
+        : intoBlue
+          ? '<p>Der Strudel zieht dich hinab – und wohin er dich ausspuckt, weiß niemand so genau. Long John und der Baron sind ihm gefolgt.</p><p>Zurück geht es erst, wenn die Jagd vorbei ist. Schiff, Crew, Bernstein, Ladung und Perlen kommen mit.</p>'
+          : `<p>${whirl ? 'Durch den Mahlstrom' : 'Durch das Sturmtor'} in ${gate.gate === 'blue' ? 'das' : 'die'} <b>${SF.world.MAPS[gate.gate].name}</b> segeln?</p>`,
+      whirl ? 'Hinein!' : 'Durch das Sturmtor!');
       if (!ok) return;
       SF.sound.play('horn');
       SF.chapter.passGate(gate, () => open());

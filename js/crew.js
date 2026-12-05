@@ -12,6 +12,9 @@ window.SF = window.SF || {};
       bonus: 'Kanonen laden ein Fünftel schneller nach' },
     nils: { name: 'Navigator Nils', role: 'Navigator', fig: '0.3.7.0.0.8.5', harbor: 'amberbay', price: 120,
       bonus: 'Segelt 6 % schneller' },
+    // Kapitel 10: Long John wechselt die Seiten (nur durch die Story)
+    longjohn: { name: 'Long John', role: 'Steuermann', fig: '1.1.3.3.2.4.1', harbor: 'rumburg', price: 0,
+      bonus: 'Kennt jeden Piraten: ein Viertel mehr Kopfgeld' },
   };
 
   function data() {
@@ -49,6 +52,7 @@ window.SF = window.SF || {};
   const foodMul = () => (has('fiete') ? 1.25 : 1);   // Proviant reicht weiter
   const reloadMul = () => (has('karla') ? 0.8 : 1);  // schneller nachladen
   const speedMul = () => (has('nils') ? 1.06 : 1);   // schneller segeln
+  const bountyMul = () => (has('longjohn') ? 1.25 : 1); // mehr Kopfgeld
 
   // ---------- Alte Flotte ----------
 
@@ -84,5 +88,5 @@ window.SF = window.SF || {};
     return true;
   }
 
-  SF.crew = { CREW, data, has, members, join, hire, leave, foodMul, reloadMul, speedMul, fleet, addShip, whyNotSwap, swap };
+  SF.crew = { CREW, data, has, members, join, hire, leave, foodMul, reloadMul, speedMul, bountyMul, fleet, addShip, whyNotSwap, swap };
 })();

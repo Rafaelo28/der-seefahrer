@@ -29,6 +29,7 @@ window.SF = window.SF || {};
     dutchman: { n: 6, time: 100, amber: 5, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
     // Kapitel 4 und 5: Kurier des Barons und sein Flaggschiff
     courier: { n: 5, time: 75, amber: 3, pool: ['kisten', 'planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz'] },
+    ljship: { n: 6, time: 100, amber: 5, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
     queen: { n: 6, time: 100, amber: 5, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
     corsair: { n: 6, time: 85, amber: 4, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
     baron: { n: 6, time: 105, amber: 6, pool: ['planken', 'saebel', 'kanone', 'werfer', 'doppelluke', 'netz', 'kanonenluke', 'werferplanke'] },
@@ -107,7 +108,7 @@ window.SF = window.SF || {};
     if (kind === 'raider') add.walker(QX + 120, QX + 420, up);
     else if (kind === 'shark' || kind === 'courier' || kind === 'corsair') { add.saber(QX + 110, QX + 440, up); add.walker(QX + 60, QX + 200, up); }
     else {
-      const lj = kind === 'dutchman';
+      const lj = kind === 'dutchman' || kind === 'ljship'; // Long John bewacht die Kajüte (auch auf seinem neuen Schiff)
       const baron = kind === 'baron' || kind === 'queen'; // die Königin kämpft wie der Baron (drei Treffer, Flaschen)
       // Kapitän: mehrere Treffer, stürmt los wie ein Säbel-Pirat; die Tür ist erst offen, wenn er besiegt ist.
       // Long John und der Baron werfen außerdem Flaschen, wenn man Abstand hält.
@@ -413,6 +414,7 @@ window.SF = window.SF || {};
     courier: 'raider',
     corsair: 'raider',
     queen: 'shark',
+    ljship: 'shark',
     baron: 'shark',
     dutchman: { sky: ['#05080f', '#111c2e', '#2c4256'], sea: ['#143040', '#08131b'], wood: '#66727c', light: '#8996a0', dark: '#3d474f', hull: '#2f383f', orb: '#eaf2ff', glow: 'rgba(170,220,235,.28)', cloud: 'rgba(120,150,170,.28)', ghost: true },
   };

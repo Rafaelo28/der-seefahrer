@@ -29,6 +29,12 @@ window.SF = window.SF || {};
     // Kapitel 8: die Korsarenkönigin mit einem Muschelsiegel – ihre Galeone sinkt nicht, man muss sie entern
     queen: { name: 'Die Korsarenkönigin', ship: 'galleon', hp: 260, cannons: 7, aim: 0.05, delay: 0.35, speed: 62, bounty: 250, cargo: 4,
       sail: '#1f8a5a', names: ['Die Korsarenkönigin'], boss: true, noSink: true },
+    // Kapitel 10: Long Johns neues Schiff an den Feuerzähnen – er hat ein Stück des Kompasses, also entern
+    ljship: { name: 'Die letzte Chance', ship: 'frigate', hp: 210, cannons: 6, aim: 0.05, delay: 0.35, speed: 64, bounty: 200, cargo: 3,
+      sail: '#2a2a30', names: ['Die letzte Chance'], boss: true, noSink: true },
+    // Kapitel 11: der Leviathan, eine riesige Seeschlange im Schlund – kein Schiff, nicht zu entern, nur zu vertreiben
+    leviathan: { name: 'Der Leviathan', ship: 'galleon', hp: 420, cannons: 9, aim: 0.06, delay: 0.45, speed: 52, bounty: 700, cargo: 0,
+      sail: '#2a6a5a', names: ['Der Leviathan'], boss: true, skin: 'serpent' },
   };
 
   // Gebiete: Mittelpunkt, Radius, welche Piraten, wie viele gleichzeitig
@@ -42,6 +48,10 @@ window.SF = window.SF || {};
     // Smaragdsee (zweite Karte)
     { id: 'emerald-east', map: 'emerald', x: 2500, y: 1100, r: 380, kinds: ['corsair', 'shark'], max: 2 },
     { id: 'emerald-south', map: 'emerald', x: 1500, y: 1950, r: 360, kinds: ['corsair', 'raider'], max: 2 },
+    // Weites Meer (dritte Karte): rund um Rumburg ist es ruhig – die Piraten dort sind Nachbarn
+    { id: 'blue-east', map: 'blue', x: 3500, y: 2400, r: 520, kinds: ['corsair', 'shark', 'bluebeard'], max: 3 },
+    { id: 'blue-west', map: 'blue', x: 1200, y: 2000, r: 480, kinds: ['raider', 'shark', 'corsair'], max: 2 },
+    { id: 'blue-north', map: 'blue', x: 3600, y: 600, r: 480, kinds: ['shark', 'corsair'], max: 2 },
   ];
 
   const SIGHT = 280;       // so weit sehen Piraten
@@ -173,7 +183,7 @@ window.SF = window.SF || {};
       if (p.zone) s.pirateClock[p.zone] = s.seaTime + (k.respawn || RESPAWN);
       s.stats.wins = (s.stats.wins || 0) + 1;
       if (result === 'boarded') {
-        out.bounty = SF.amber.add(k.bounty);
+        out.bounty = SF.amber.add(Math.round(k.bounty * bountyMul())); // Long John an Bord: mehr Kopfgeld
         out.looted = loot && loot.amber > 0 ? SF.amber.add(Math.min(200, Math.round(loot.amber))) : 0;
         out.amber = out.bounty + out.looted;
         out.chests = loot ? Math.max(0, Math.min(12, Math.round(loot.chests) || 0)) : 0;
@@ -185,7 +195,7 @@ window.SF = window.SF || {};
           out.cargo[g] = (out.cargo[g] || 0) + 1;
         }
       } else {
-        out.amber = SF.amber.add(Math.round(k.bounty / 2)); // Kopfgeld halb: das Schiff ist versunken
+        out.amber = SF.amber.add(Math.round(k.bounty / 2 * bountyMul())); // Kopfgeld halb: das Schiff ist versunken
       }
       s.stats.bounty = (s.stats.bounty || 0) + out.amber;
       if (k.boss) s.story.flags['beat-' + p.kind] = (s.story.flags['beat-' + p.kind] || 0) + 1;
@@ -214,6 +224,7 @@ window.SF = window.SF || {};
   }
 
   const maxHp = () => SF.battle.maxHull();
+  const bountyMul = () => (SF.crew && SF.crew.bountyMul ? SF.crew.bountyMul() : 1);
 
   function nearestHarbor() {
     const s = st();

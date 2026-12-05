@@ -70,6 +70,10 @@ window.SF = window.SF || {};
       </div>
       <div class="card"><h3>${SF.icon('crew')} Crew</h3><div class="crew-list">${crewHTML}</div>
       </div>
+      ${SF.story.reached('done5') ? `<div class="card"><h3>${SF.icon('pearl')} Herz des Meeres</h3>
+        <p class="small">Das Herz des Meeres kennt den Weg in jedes Meer. Wohin soll die Reise gehen? Du kommst im Heimathafen an.</p>
+        <div class="warp-buttons">${Object.entries(SF.world.MAPS).map(([id, m]) => `<button type="button" class="btn ${SF.world.map() === id ? '' : 'btn-primary'}" data-warp="${id}">
+          ${SF.icon('compass')} ${m.name} <span class="small">(${m.start.name})</span></button>`).join('')}</div></div>` : ''}
       <div class="card"><h3>${SF.icon('swords')} Seeschlacht mit Freunden</h3>
         <p class="small">Segle gegen einen Freund – jeder auf seinem eigenen Gerät mit seinem eigenen Schiff, seiner Crew und seinen Cosmetics.
           Einer öffnet einen Raum, der andere tritt mit dem Code bei. Niemand verliert etwas, es geht um die Ehre.</p>
@@ -117,6 +121,13 @@ window.SF = window.SF || {};
     $('bottle-write').addEventListener('click', () => { SF.sound.play('tap'); writeBottle(); });
     $('bottle-open').addEventListener('click', () => { SF.sound.play('tap'); openBottle(); });
     $('cabin-body').querySelectorAll('[data-accuse]').forEach(b => b.addEventListener('click', () => accuse(b.dataset.accuse)));
+    $('cabin-body').querySelectorAll('[data-warp]').forEach(b => b.addEventListener('click', () => {
+      const h = SF.chapter.warp(b.dataset.warp);
+      if (!h) return;
+      SF.sound.play('discover');
+      SF.save();
+      SF.harbor.open(h);
+    }));
     $('cabin-import').addEventListener('click', importCode);
     $('cabin-title').addEventListener('click', () => { SF.save(); SF.newgame.showTitle(); });
   }

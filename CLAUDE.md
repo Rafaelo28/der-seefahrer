@@ -28,10 +28,11 @@ Der ganze Plan mit allen Ausbaustufen steht in `PROJEKTPLAN.md` (Häkchen nach j
 - **Kleine Zahlen**: Bernstein-Preise bleiben im Bereich von ein paar bis ein paar tausend. Fortschritt über
   Schiffe, Crew, Karte und Story – nicht über immer größere Zahlen.
 - **Bernstein** nur über `SF.amber.add` / `SF.amber.spend` bewegen.
-- **Zwei Karten** (`js/world.js`): die Alte See (`old`) und die Smaragdsee (`emerald`, ab Kapitel 7). Aktiv ist immer nur
-  eine (`SF.world.use`, `SF.world.map()`); `ISLANDS`, `PLACES` und `START` gehören zur aktiven Karte, `placeById` kennt
-  alle Orte (`p.map`). Wer feste Orte prüft (z. B. Nebelmeer, Festung), fragt auch die Karte ab. Der Wechsel läuft über
-  `SF.chapter.travel` (merkt den Nebel je Karte in `state.fogs`).
+- **Drei Karten** (`js/world.js`): die Alte See (`old`), die Smaragdsee (`emerald`, ab Kapitel 7) und das Weite Meer
+  (`blue`, ab Kapitel 9, größer: 4800 × 3600). Aktiv ist immer nur eine (`SF.world.use`, `SF.world.map()`); `ISLANDS`,
+  `PLACES`, `START`, `W`, `H` und die Nebelgröße gehören zur aktiven Karte, `placeById` kennt alle Orte (`p.map`). Wer
+  feste Orte prüft (z. B. Nebelmeer, Festung), fragt auch die Karte ab. Der Wechsel läuft über `SF.chapter.travel` (merkt
+  den Nebel je Karte in `state.fogs`); Tore sind Orte mit `gate` (Sturmtor, Mahlstrom).
 - **Zielgerät**: iPad 8. Generation (810 × 1080 hochkant, 1080 × 810 quer, Touch). Große Tippflächen, kein
   Doppeltipp-Zoom, Hover-Effekte nur in `@media (hover: hover)`. Seekarte, Häfen und Geschichte hoch und quer;
   Schlacht und Jump'n'Run nur quer.
@@ -81,6 +82,9 @@ Der ganze Plan mit allen Ausbaustufen steht in `PROJEKTPLAN.md` (Häkchen nach j
     am Riff, Bernsteinfestung, Flaggschiff des Barons, zweites Ende.
   - `emerald.test.js` – Kapitel 6 und 7: Vorräte für die Flotte, Sturmtor, zweite Karte (Inseln, Orte, Nebel, Piraten,
     Märkte je Karte), Neu-Dublone, Quelleninsel, Krakenkönig (nicht zu entern), drittes Ende, Tore danach in beide Richtungen.
+  - `blue.test.js` – Kapitel 9 bis 11: Ausbruch, Mahlstrom (nur mit verstärktem Rumpf), dritte Karte (Größe, Orte, Tangwald,
+    Piraten, Märkte), Rumburg, Kompass der Tiefe, Regatta mit Bot, Long John in der Crew, Leviathan (nicht zu entern),
+    fünftes Ende, Reise mit dem Herz des Meeres, alle Bilder der Geschichte vorhanden.
   - `city.test.js` – Kapitel 8: Krone, drei Muschelsiegel auf beiden Karten, Korsarenkönigin, Tor von Alt-Dublone, beide
     Enden; alle Bilder (`js/art.js`) sind gültige SVGs mit eigenen Ids.
   - `encounter.test.js` – Begegnungen auf See: wann sie kommen, keine Wiederholung, Folgen jeder Antwort, Rätsel.

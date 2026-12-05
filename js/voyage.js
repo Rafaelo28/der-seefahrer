@@ -76,7 +76,8 @@ window.SF = window.SF || {};
   function speed(dx = st().pos.dx, dy = st().pos.dy) {
     const base = SF.ships.stats().speed;
     const hungry = st().food <= 0 ? HUNGRY_SPEED : 1;
-    return base * windFactor(dx, dy) * hungry;
+    const kelp = SF.world.slowAt ? SF.world.slowAt(st().pos.x, st().pos.y) : 1; // im Tangwald langsamer
+    return base * windFactor(dx, dy) * hungry * kelp;
   }
 
   // Wie weit reicht der Proviant noch? (Karteneinheiten)

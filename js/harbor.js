@@ -11,6 +11,8 @@ window.SF = window.SF || {};
     dublone: { icon: 'anchor', scene: 'hafen', band: 86, text: 'Der Hafen von Gamble Klicker. Seit dem Raub ist die Dublone nichts mehr wert – hier zahlt man jetzt mit Bernstein.' },
     amberbay: { icon: 'fish', scene: 'fischer', band: 106, text: 'Ein Fischerdorf an der Bernsteinküste. Nach Stürmen glänzt der Strand golden vom angespülten Bernstein.' },
     haven: { icon: 'palm', scene: 'smaragd', band: 110, text: 'Zelte, erste Hütten und der alte Wegweiser „Port Dublone“ – diesmal mit einem „Neu-“ davor. Hier fängt alles neu an.' },
+    rumburg: { icon: 'skull', scene: 'rumburg', band: 96, text: 'Rumburg, die Republik der Piraten: bunte Hütten auf Stelzen, Flaggen mit Totenköpfen und eine Regel – im Hafen wird nicht geschossen.' },
+    leuchtfeuer: { icon: 'anchor', scene: 'leuchtturm', band: 100, text: 'Ein Fischerdorf um einen alten Leuchtturm. Sein Licht reicht so weit, dass sogar der Mahlstrom es sehen soll.' },
     pearlport: { icon: 'pearl', scene: 'smaragd', band: 110, text: 'Ein Dorf auf Pfählen in der Lagune. Die Perlentaucher kennen jede Strömung der Smaragdsee.' },
     smuggler: { icon: 'skull', scene: 'schmuggler', band: 100, text: 'Ein Nest aus Holzhütten und Spelunken. Wer hier fragt, woher die Ware kommt, bekommt keine Antwort.' },
   };
@@ -22,6 +24,7 @@ window.SF = window.SF || {};
     harbor = id;
     s.docked = id;
     s.course = [];
+    if (SF.regatta && SF.regatta.active()) SF.regatta.cancel(); // angelegt: Regatta aufgegeben
     s.pos = Object.assign(s.pos || {}, { x: p.x, y: p.y });
     if (!s.visited[id]) {
       s.visited[id] = Date.now();

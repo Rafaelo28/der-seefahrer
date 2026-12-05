@@ -36,7 +36,7 @@ window.SF = window.SF || {};
       course: [],          // gezeichneter Kurs als flache Liste [x1, y1, x2, y2, …]
       docked: '',          // Hafen, in dem das Schiff liegt ('' = auf See)
       fog: '',             // aufgedeckte Karte (Bitfeld als Base64, js/world.js)
-      map: 'old',          // aktive Karte: 'old' (Alte See) oder 'emerald' (Smaragdsee, ab Kapitel 7)
+      map: 'old',          // aktive Karte: 'old' (Alte See), 'emerald' (Smaragdsee, ab Kapitel 7) oder 'blue' (Weites Meer, ab Kapitel 9)
       fogs: {},            // aufgedeckte Karte der jeweils anderen Karten (je Karte ein Bitfeld)
       visited: {},         // { ortId: Zeitpunkt des ersten Besuchs }
       market: {},          // Angebot und Nachfrage: { hafenId: { warenId: Druck } } (js/trade.js)
@@ -45,6 +45,7 @@ window.SF = window.SF || {};
       flotsam: [],         // Treibgut auf der Karte: [{ x, y, kind }]
       pirates: [],         // Piraten auf der Karte (js/pirates.js)
       encounters: { clock: 0, next: 150, last: [], seen: {}, riddle: 0 }, // Begegnungen auf See (js/encounter.js)
+      regatta: { armed: false, active: false, i: 0, t: 0, best: 0 }, // Regatta von Rumburg (js/regatta.js)
       pirateClock: {},     // ab wann ein Gebiet wieder einen Piraten bekommt (Sekunden auf See)
       islands: {},         // Inseln: { ortId: { best: Bestzeit in s, wins } } (js/island.js)
       pearls: 0,           // Perlen (nur für Cosmetics, js/dive.js)
@@ -148,9 +149,10 @@ window.SF = window.SF || {};
     if (!isObj(s.wind)) s.wind = null;
     if (!isObj(s.gk)) s.gk = null;
     if (typeof s.fog !== 'string') s.fog = '';
-    if (s.map !== 'emerald') s.map = 'old';
+    if (!['old', 'emerald', 'blue'].includes(s.map)) s.map = 'old'; // Alte See, Smaragdsee oder Weites Meer
     if (!s.fogs || typeof s.fogs !== 'object') s.fogs = {};
     if (!s.encounters || typeof s.encounters !== 'object') s.encounters = { clock: 0, next: 150, last: [], seen: {}, riddle: 0 };
+    if (!s.regatta || typeof s.regatta !== 'object') s.regatta = { armed: false, active: false, i: 0, t: 0, best: 0 };
     if (typeof s.docked !== 'string') s.docked = '';
     s.amber = Math.max(0, Math.floor(num(s.amber, 0)));
     s.food = Math.max(0, num(s.food, 0));

@@ -36,7 +36,7 @@ const P = W.placeById;
   });
   assert(!W.use('emerald') && !W.use('gibtsnicht'), 'Gleiche oder unbekannte Karte: kein Wechsel');
   W.use('old');
-  assert(W.PLACES.length === 12 && W.ISLANDS.some(i => i.id === 'dublone'), 'Zurück: die Alte See ist unverändert');
+  assert(W.PLACES.length === 13 && W.ISLANDS.some(i => i.id === 'dublone'), 'Zurück: die Alte See ist unverändert');
   assert(SF.trade.MARKETS.haven && SF.trade.MARKETS.pearlport, 'Märkte für die neuen Häfen');
   const b = SF.trade.best('fish');
   assert(P[b.cheap.h].map === 'old' && P[b.dear.h].map === 'old', 'Gerüchte nennen nur Häfen der Karte, auf der man segelt');

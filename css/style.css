@@ -397,6 +397,7 @@ h2 .ic, h3 .ic { width: 1.35em; height: 1.35em; vertical-align: -0.3em; margin-r
 /* Bilder bewegen sich langsam wie im Film (nur transform) */
 .story-picture .scene-svg, .dialog-art .scene-svg { animation: kenburns 18s ease-in-out infinite alternate; transform-origin: 55% 58%; }
 @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08) translate(-1.2%, -1%); } }
+.warp-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .dialog-art { margin: -22px -22px 14px; aspect-ratio: 20 / 9; overflow: hidden; background: #222; border-bottom: 3px solid var(--parchment-line); border-radius: var(--radius) var(--radius) 0 0; }
 .scene-svg { width: 100%; height: 100%; display: block; }
 .story-panel { padding: 14px 18px 14px; }
@@ -828,12 +829,14 @@ body[data-screen="island"] .klabauter-tip { bottom: auto; top: calc(70px + var(-
 @keyframes shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-6px, 3px); } 50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, 2px); } }
 @keyframes fire-ready { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 @keyframes pulse-btn { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.06); } }
+@keyframes spin { to { transform: rotate(360deg); } }
 @keyframes drift { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
 
 .scene-svg .sc-bob { animation: bob 3s ease-in-out infinite; }
 .scene-svg .sc-twinkle { animation: twinkle 2.2s ease-in-out infinite; }
 .scene-svg .sc-glow { animation: glow 2.4s ease-in-out infinite; }
 .scene-svg .sc-drift { animation: drift 7s ease-in-out infinite alternate; }
+.scene-svg .sc-spin { animation: spin 9s linear infinite; transform-box: fill-box; transform-origin: center; }
 .flicker { animation: twinkle 1.6s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
