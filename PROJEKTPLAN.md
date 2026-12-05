@@ -343,6 +343,25 @@ grünen Tests, einem Pull Request nach `main` und dem Merge.
       entern. Am Tor erzählt der Klabautermann, wer er wirklich ist – der Schiffsjunge, der die Goldene Dublone nach Port
       Dublone brachte. Entscheidung: den Schatz heben (400 Bernstein) oder die Stadt erlösen (Sternensegel, Goldener Stern).
 
+### Stufe 9 – Das Weite Meer (dritte, größere Karte)
+
+- [x] **Kapitel 9 „Der große Ausbruch“:** Long John und der Baron brechen aus dem Hafenkerker aus und fliehen durch den
+      **Mahlstrom** im Nordosten der Alten See. Hinein kommt man nur mit verstärktem Rumpf (Werft), sonst warnt der
+      Klabautermann am Strudel.
+- [x] **Dritte Karte „Weites Meer“** (4800 × 3600, mehr als doppelt so groß wie die Alte See): Eisberge im Norden,
+      Feuerzähne (Vulkane) im Osten, Atolle, die Wüsteninsel Sandkrone und der **Tangwald**, in dem das Schiff langsamer
+      wird (und man tauchen kann). Zwei Häfen: **Rumburg**, die Republik der Piraten, und das **Leuchtfeuer**. Eigene
+      Piraten-Gebiete und Märkte. Liegt das Ziel in einem anderen Meer, zeigt der Pfeil zum Tor dorthin.
+- [x] **Kapitel 10 „Das Weite Meer“:** Kora ist Bürgermeisterin von Rumburg. Drei Stücke vom **Kompass der Tiefe**: die
+      Pyramide auf **Sandkrone** (neue Wüsten-Insel mit Treibsand, Bot im Test), die **Regatta von Rumburg** (acht Bojen
+      rund um die Insel in 100 Sekunden, Bot im Test) und **Long John** an den Feuerzähnen entern – danach wechselt er die
+      Seiten und kommt in die Crew (ein Viertel mehr Kopfgeld).
+- [x] **Kapitel 11 „Das Herz des Meeres“:** Im Schlund erwacht der **Leviathan**, eine Seeschlange (nicht zu entern, nur zu
+      vertreiben). Fünftes Ende mit dem Herz des Meeres; danach reist man in der Kajüte mit einem Tipp in jedes der drei
+      Meere, und der Mahlstrom ist in beide Richtungen offen.
+- [x] **Zehn neue Bilder:** Ausbruch im Mondlicht, Mahlstrom, das Weite Meer, Rumburg, Leuchtturm, Regatta, Feuerzähne,
+      Leviathan, Herz des Meeres, der Baron auf seiner Insel.
+
 ### Feinschliff
 
 - [x] **Schönere Symbole:** Alle Symbole mit Schatten und Glanzlicht; Enterhaken, Seeungeheuer, Drache, Meerjungfrau,

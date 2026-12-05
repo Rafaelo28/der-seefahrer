@@ -25,6 +25,11 @@ window.SF = window.SF || {};
       text: 'In Neu-Dublone wachsen Gewürze an jedem Strauch und das Meer ist voller Fisch. Tuch, Salz und Rum fehlen den Siedlern.' },
     pearlport: { fish: 1.3, salt: 0.85, rum: 0.75, cloth: 0.9, spice: 1.35, food: 4,
       text: 'Die Perlentaucher brennen Rum aus Zuckerrohr und sieden Salz in der Lagune. Für Fisch und Gewürze zahlen sie gut.' },
+    // Weites Meer (dritte Karte)
+    rumburg: { fish: 1.25, salt: 1.2, rum: 0.6, cloth: 1.35, spice: 0.85, food: 5,
+      text: 'In Rumburg fließt der Rum in Strömen – billig wie nirgends. Tuch für neue Segel und Salz sind dafür teuer.' },
+    leuchtfeuer: { fish: 0.65, salt: 0.8, rum: 1.4, cloth: 0.85, spice: 1.3, food: 3,
+      text: 'Die Leute vom Leuchtfeuer fischen und weben bei Nacht im Licht des Turms. Rum und Gewürze kommen selten bis hierher.' },
   };
 
   const SPREAD = 0.85;       // Verkaufspreis = 85 % vom Kaufpreis

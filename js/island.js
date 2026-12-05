@@ -61,6 +61,18 @@ window.SF = window.SF || {};
       amber: [[690, 300], [1110, 320], [1430, 300], [2100, 300], [2780, 300], [3270, 340]],
       chest: [3680, 480],
     },
+    // Kapitel 10: über die Dünen der Wüsteninsel zur Pyramide (Treibsand statt Wasser)
+    sandkrone: {
+      name: 'Sandkrone', theme: 'desert', w: 4200, time: 130, reward: 90,
+      start: [80, 380],
+      solids: [[0, 480, 520, 120], [860, 480, 400, 120], [1040, 360, 120, 20], [1600, 480, 300, 120], [2260, 480, 300, 120],
+        [2920, 480, 300, 120], [3560, 430, 640, 170]],
+      anchors: [[690, 185], [1430, 190], [2080, 195], [2740, 190], [3390, 188]],
+      hazards: [[520, 520, 340, 80, 'sand'], [1260, 520, 340, 80, 'sand'], [1900, 520, 360, 80, 'sand'], [2560, 520, 360, 80, 'sand'], [3220, 520, 340, 80, 'sand']],
+      crabs: [[940, 880, 1110], [1700, 1610, 1860], [2400, 2270, 2520], [3000, 2930, 3180], [3800, 3580, 4000]],
+      amber: [[690, 300], [1100, 320], [1430, 300], [2080, 300], [2415, 420], [2740, 300], [3390, 300], [3900, 370]],
+      chest: [4080, 430],
+    },
     // Kapitel 7: durch den Dschungel zur Quelle
     spring: {
       name: 'Quelleninsel', theme: 'jungle', w: 4000, time: 115, reward: 80,
@@ -94,6 +106,7 @@ window.SF = window.SF || {};
     volcano: { sky: ['#3a2038', '#e8794a'], far: '#2a1c26', near: '#3a2a2a', ground: '#4a3a32', top: '#2e2420', plat: '#5a4a42', crab: '#e0503a', orb: '#ffb060', glow: 'rgba(255,140,70,.3)', cloud: 'rgba(90,60,70,.7)' },
     dragon: { sky: ['#200c14', '#c84a2a'], far: '#140c10', near: '#1e1418', ground: '#3e302c', top: '#241c1a', plat: '#4a3a34', crab: '#e0503a', orb: '#ff8a4a', glow: 'rgba(255,110,60,.3)', cloud: 'rgba(60,34,40,.75)' },
     ice: { sky: ['#6fa8dc', '#eaf4fb'], far: '#cfe2f2', near: '#f4faff', ground: '#cfe4f2', top: '#ffffff', plat: '#a8d0ea', crab: '#4a8ac8', orb: '#ffffff', glow: 'rgba(255,255,255,.4)', cloud: 'rgba(255,255,255,.9)' },
+    desert: { sky: ['#4a9ade', '#fbe8c0'], far: '#e8c888', near: '#d8a860', ground: '#e8c878', top: '#f6dc98', plat: '#b8864a', crab: '#c0392b', orb: '#fff2b0', glow: 'rgba(255,230,150,.4)', cloud: 'rgba(255,255,255,.85)' },
     jungle: { sky: ['#3fa0dc', '#d8f4d0'], far: '#57b46a', near: '#2f8f4a', ground: '#8a6a44', top: '#4fa85a', plat: '#b08a50', crab: '#f0803a', orb: '#fff6c2', glow: 'rgba(255,240,170,.35)', cloud: 'rgba(255,255,255,.92)' },
     fort: { sky: ['#34466a', '#f2b866'], far: '#5a6272', near: '#4b525e', ground: '#8a8f96', top: '#b4b9c0', plat: '#a4a9b0', crab: '#d4a017', orb: '#ffe0a0', glow: 'rgba(255,200,120,.35)', cloud: 'rgba(255,214,170,.6)' },
   };
@@ -360,7 +373,7 @@ window.SF = window.SF || {};
       else if (e.type === 'amber') SF.sound.play('amber');
       else if (e.type === 'stomp') SF.sound.play('hit');
       else if (e.type === 'pinch') { SF.sound.play('hurt'); SF.ui.toast('Zwick! −4 Sekunden', 1200); }
-      else if (e.type === 'penalty') { SF.sound.play('splash'); SF.ui.toast(e.kind === 'lava' ? 'Heiß! −4 Sekunden' : e.kind === 'ice' ? 'Brrr, eiskalt! −4 Sekunden' : 'Platsch! −4 Sekunden', 1200); }
+      else if (e.type === 'penalty') { SF.sound.play('splash'); SF.ui.toast(e.kind === 'lava' ? 'Heiß! −4 Sekunden' : e.kind === 'ice' ? 'Brrr, eiskalt! −4 Sekunden' : e.kind === 'sand' ? 'Treibsand! −4 Sekunden' : 'Platsch! −4 Sekunden', 1200); }
     });
     const viewW = vw / scale();
     camX += (Math.max(0, Math.min(L.d.w - viewW, L.p.x - viewW * 0.4)) - camX) * Math.min(1, dt * 5);
@@ -463,6 +476,21 @@ window.SF = window.SF || {};
               [-1, -0.45, 0.45, 1].forEach(d => { ctx.moveTo(px + 4 + i * 6, py - 92); ctx.quadraticCurveTo(px + d * 34, py - 112, px + d * 54, py - 78 + Math.abs(d) * 6); });
               ctx.stroke();
             });
+          } else if (theme === 'desert') {
+            // Pyramiden über den Dünen
+            [[x + 200, 150], [x + 520, 110]].forEach(([px, ph]) => {
+              const py = base + Math.sin(px / wave * 6.28 + 2) * amp + 10;
+              ctx.fillStyle = '#e0b868';
+              ctx.beginPath();
+              ctx.moveTo(px - ph, py); ctx.lineTo(px, py - ph); ctx.lineTo(px + ph, py);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = '#c0954e';
+              ctx.beginPath();
+              ctx.moveTo(px, py - ph); ctx.lineTo(px + ph, py); ctx.lineTo(px + ph * 0.15, py);
+              ctx.closePath();
+              ctx.fill();
+            });
           } else if (theme === 'fort') {
             // Mauern und Türme der Festung mit erleuchteten Fenstern
             const fy = 250;
@@ -527,8 +555,9 @@ window.SF = window.SF || {};
       const hot = h.kind === 'lava';
       const top = h.y + Math.sin(time * 3 + h.x) * 3;
       const g = ctx.createLinearGradient(0, top, 0, top + 120);
-      g.addColorStop(0, hot ? '#ffb040' : h.kind === 'ice' ? '#3a7aa8' : '#3d9ac8');
-      g.addColorStop(1, hot ? '#c8361a' : h.kind === 'ice' ? '#143a58' : '#1d5f88');
+      const sand = h.kind === 'sand'; // Treibsand
+      g.addColorStop(0, hot ? '#ffb040' : h.kind === 'ice' ? '#3a7aa8' : sand ? '#c8a060' : '#3d9ac8');
+      g.addColorStop(1, hot ? '#c8361a' : h.kind === 'ice' ? '#143a58' : sand ? '#7a5a30' : '#1d5f88');
       ctx.fillStyle = g;
       ctx.fillRect(h.x, top, h.w, h.h + 400);
       ctx.strokeStyle = hot ? 'rgba(255,240,170,.9)' : 'rgba(255,255,255,.75)';

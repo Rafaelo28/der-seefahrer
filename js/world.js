@@ -4,16 +4,19 @@
 window.SF = window.SF || {};
 
 (function () {
-  const W = 3200;          // Breite der Welt in Karteneinheiten
-  const H = 2400;          // Höhe
+  // Größe der aktiven Karte in Karteneinheiten (die Alte See und die Smaragdsee sind 3200 × 2400, das Weite Meer
+  // ist größer); SF.world.use stellt sie beim Kartenwechsel um
+  let W = 3200;
+  let H = 2400;
   const EDGE = 30;         // so nah darf man an den Rand
   const FOG_CELL = 40;     // Größe eines Nebelfelds
-  const FOG_W = W / FOG_CELL;
-  const FOG_H = H / FOG_CELL;
+  let FOG_W = W / FOG_CELL;
+  let FOG_H = H / FOG_CELL;
   const SIGHT = 260;       // so weit sieht man vom Schiff aus
   const NAV_CELL = 40;     // Raster der Wegsuche
   const SHIP_PAD = 12;     // Abstand des Schiffs zur Küste beim Segeln
   const PLAN_PAD = 17;     // etwas mehr Abstand beim Planen von Kursen (Sicherheitsabstand)
+  const SLOW = 0.55;       // Tempo im Tangwald
 
   // Fester Zufall (immer dieselbe Welt): einfacher Zahlengenerator mit Startwert
   function seeded(seed) {
@@ -166,6 +169,7 @@ window.SF = window.SF || {};
     // Finale und Geheimnis: auf offener See (open), das Bermuda-Dreieck ist versteckt (erst nach dem Besuch auf der Karte)
     Object.assign({ id: 'fort', name: 'Bernsteinfestung', icon: 'shield', reward: 60 }, coast('fort', 0.5, 0.85)),
     { id: 'stormgate', name: 'Sturmtor', icon: 'wind', open: true, gate: 'emerald', x: 1760, y: 2335 }, // Kapitel 6: Tor zur Smaragdsee
+    { id: 'whirlpool', name: 'Mahlstrom', icon: 'wind', open: true, gate: 'blue', x: 2950, y: 190 }, // Kapitel 9: Tor zum Weiten Meer
     { id: 'mist', name: 'Nebelmeer', icon: 'skull', open: true, x: 3050, y: 1250 },
     { id: 'bermuda', name: 'Bermuda-Dreieck', icon: 'compass', open: true, hidden: true, x: 450, y: 2300 },
   ];
@@ -203,13 +207,58 @@ window.SF = window.SF || {};
     { id: 'krakenlair', name: 'Krakengrund', icon: 'kraken', open: true, x: 520, y: 380 },
     { id: 'corsairnest', name: 'Korsarennest', icon: 'skull', open: true, x: 3000, y: 1880 }, // Kapitel 8: die Korsarenkönigin
   ];
+
+  // ---------- Dritte Karte: das Weite Meer (Kapitel 9 bis 11) – doppelt so viel Fläche ----------
+  // Rumburg (Piratenrepublik) in der Mitte, die Wüsteninsel Sandkrone im Westen, Nordlicht-Eis im Nordwesten,
+  // die Feuerzähne (Vulkane) im Osten, der Tangwald im Süden (bremst das Schiff) und der Schlund im Südosten.
+  const ISLANDS3 = [
+    { id: 'rumburg', name: 'Rumburg', kind: 'green', town: true, palms: true, circles: blob(2400, 1050, 250, 501, 8) },
+    { id: 'lighthouse', name: 'Leuchtfeuerinsel', kind: 'sand', town: true, lighthouse: true, circles: blob(950, 2650, 170, 511, 6) },
+    { id: 'sandkrone', name: 'Sandkrone', kind: 'desert', ruins: true, circles: blob(650, 1350, 240, 521, 7) },
+    { id: 'fire0', name: 'Feuerzähne', kind: 'volcano', circles: blob(3950, 1100, 170, 531, 5) },
+    { id: 'fire1', kind: 'volcano', circles: blob(4400, 1550, 120, 533, 4) },
+    { id: 'fire2', kind: 'volcano', circles: blob(3600, 1750, 100, 535, 4) },
+  ];
+  (function north() {
+    const rnd = seeded(541);
+    for (let i = 0; i < 30; i++) {
+      const x = 180 + rnd() * 1800;
+      const y = 60 + rnd() * 460;
+      ISLANDS3.push({ id: 'floe' + i, kind: 'ice', circles: blob(Math.round(x), Math.round(y), Math.round(22 + rnd() * 34), 600 + i, 3) });
+    }
+  })();
+  [[1500, 650, 70], [3200, 480, 80], [3400, 2450, 90], [1800, 1950, 70], [2950, 1850, 60], [1300, 3150, 80], [2150, 3350, 60], [4300, 2650, 80],
+    [4500, 550, 70], [300, 2250, 70], [1650, 1350, 50], [3100, 3000, 70], [2650, 2250, 50], [3900, 3350, 50], [4600, 3200, 60], [600, 3300, 70],
+    [2900, 700, 55], [1150, 1900, 55], [4100, 2200, 60], [2000, 2650, 45]]
+    .forEach(([x, y, r], i) => ISLANDS3.push({ id: 'isle3-' + i, kind: i % 3 ? 'sand' : 'green', palms: i % 2 === 0, circles: blob(x, y, r, 700 + i, 4) }));
+  ISLANDS3.forEach(isle => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    isle.circles.forEach(([x, y, r]) => { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); });
+    isle.box = [x0, y0, x1, y1];
+  });
+  ISLANDS.length = 0;
+  ISLANDS.push(...ISLANDS3);
+  const PLACES3 = [
+    { id: 'whirlout', name: 'Mahlstrom', icon: 'wind', open: true, gate: 'old', x: 2400, y: 170 },
+    Object.assign({ id: 'rumburg', name: 'Rumburg', icon: 'skull', harbor: true }, coast('rumburg', 0.1, 1)),
+    Object.assign({ id: 'leuchtfeuer', name: 'Leuchtfeuer', icon: 'anchor', harbor: true }, coast('lighthouse', 1, -0.5)),
+    Object.assign({ id: 'sandkrone', name: 'Sandkrone', icon: 'palm', reward: 50 }, coast('sandkrone', 1, 0.2, 30)),
+    { id: 'fireteeth', name: 'Feuerzähne', icon: 'volcano', open: true, x: 3700, y: 1350 },
+    { id: 'kelpwood', name: 'Tangwald', icon: 'coral', dive: true, reward: 30, x: 2300, y: 2700 },
+    { id: 'schlund', name: 'Der Schlund', icon: 'warning', open: true, x: 4050, y: 3050 },
+  ];
+  // Tangwald: hier wird das Schiff langsamer (Ellipsen: Mitte, Halbachsen)
+  const SLOW3 = [[2300, 2900, 650, 260], [1250, 3250, 380, 170], [3550, 2600, 320, 150]];
+
   ISLANDS.length = 0;
   ISLANDS.push(...ISLANDS1);
   PLACES1.forEach(p => { p.map = 'old'; });
   PLACES2.forEach(p => { p.map = 'emerald'; placeById[p.id] = p; });
+  PLACES3.forEach(p => { p.map = 'blue'; placeById[p.id] = p; });
   const MAPS = {
-    old: { name: 'Alte See', islands: ISLANDS1, places: PLACES1, start: placeById.dublone },
-    emerald: { name: 'Smaragdsee', islands: ISLANDS2, places: PLACES2, start: placeById.haven },
+    old: { name: 'Alte See', w: 3200, h: 2400, islands: ISLANDS1, places: PLACES1, start: placeById.dublone, slow: [] },
+    emerald: { name: 'Smaragdsee', w: 3200, h: 2400, islands: ISLANDS2, places: PLACES2, start: placeById.haven, slow: [] },
+    blue: { name: 'Weites Meer', w: 4800, h: 3600, islands: ISLANDS3, places: PLACES3, start: placeById.rumburg, slow: SLOW3 },
   };
   let current = 'old';
   let mapVersion = 0; // steigt bei jedem Kartenwechsel (die Seekarte baut dann ihre Zierde neu)
@@ -287,8 +336,8 @@ window.SF = window.SF || {};
 
   // ---------- Wegsuche (A* auf einem Raster, danach Ecken abschneiden) ----------
 
-  const NAV_W = W / NAV_CELL;
-  const NAV_H = H / NAV_CELL;
+  let NAV_W = W / NAV_CELL;
+  let NAV_H = H / NAV_CELL;
   let nav = null; // 1 = befahrbar
 
   function buildNav() {
@@ -390,10 +439,26 @@ window.SF = window.SF || {};
     return out;
   }
 
-  // Karte wechseln: Inseln und Orte austauschen, Nebel und Wegsuche zurücksetzen (den Nebel lädt der Spielstand)
+  // Bremst hier etwas das Schiff? (Tangwald) – gibt den Faktor fürs Tempo zurück
+  function slowAt(x, y) {
+    for (const [cx, cy, rx, ry] of MAPS[current].slow) {
+      const dx = (x - cx) / rx;
+      const dy = (y - cy) / ry;
+      if (dx * dx + dy * dy < 1) return SLOW;
+    }
+    return 1;
+  }
+
+  // Karte wechseln: Inseln, Orte und Größe austauschen, Nebel und Wegsuche zurücksetzen (den Nebel lädt der Spielstand)
   function use(id) {
     if (!MAPS[id] || id === current) return false;
     current = id;
+    W = MAPS[id].w;
+    H = MAPS[id].h;
+    FOG_W = W / FOG_CELL;
+    FOG_H = H / FOG_CELL;
+    NAV_W = W / NAV_CELL;
+    NAV_H = H / NAV_CELL;
     ISLANDS.length = 0;
     ISLANDS.push(...MAPS[id].islands);
     PLACES.length = 0;
@@ -406,7 +471,11 @@ window.SF = window.SF || {};
   }
 
   SF.world = {
-    W, H, EDGE, FOG_CELL, FOG_W, FOG_H, SIGHT, SHIP_PAD, PLAN_PAD, ISLANDS, PLACES, placeById, MAPS,
+    get W() { return W; },
+    get H() { return H; },
+    get FOG_W() { return FOG_W; },
+    get FOG_H() { return FOG_H; },
+    EDGE, FOG_CELL, SIGHT, SHIP_PAD, PLAN_PAD, SLOW, ISLANDS, PLACES, placeById, MAPS, slowAt,
     get START() { return MAPS[current].start; }, // Heimathafen der aktiven Karte
     use,
     map: () => current,

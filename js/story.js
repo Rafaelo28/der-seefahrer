@@ -49,7 +49,15 @@ window.SF = window.SF || {};
     crown: { goal: 'pearlport', text: 'Die Krone des Krakenkönigs leuchtet und zeigt eine versunkene Stadt: Alt-Dublone. Perlentaucherin Mira im Perlenhafen kennt die alten Geschichten.' },
     seals: { goal: () => (SF.chapter ? SF.chapter.sealGoal() : ''), text: () => (SF.chapter ? SF.chapter.sealText() : '') },
     city: { goal: 'lagoon', text: 'Alle drei Muschelsiegel leuchten! Segle zur Türkislagune in der Smaragdsee – dort liegt das Tor von Alt-Dublone.' },
-    done4: { text: '' }, // ganz durchgespielt: freies Segeln zwischen beiden Seen, Geheimnisse für 100 %
+    done4: { text: '' }, // Kapitel 8 geschafft – geht gleich mit Kapitel 9 weiter (SF.chapter.migrate)
+    // Kapitel 9 „Der große Ausbruch“, Kapitel 10 „Das Weite Meer“, Kapitel 11 „Das Herz des Meeres“ (dritte Karte)
+    breakout: { goal: 'dublone', text: 'Long John und der Bernstein-Baron sind aus dem Hafenkerker ausgebrochen! Hafenmeister Hinnerk wartet in der Kneipe von Port Dublone.' },
+    maelstrom: { goal: 'whirlpool', text: () => `Die beiden sind durch den Mahlstrom ganz im Nordosten der Alten See geflohen. ${
+      SF.chapter && !SF.chapter.hullOk() ? 'Ohne verstärkten Rumpf zerreißt dich der Strudel – erst in die Werft!' : 'Folge ihnen hinein!'}` },
+    rumburg: { goal: 'rumburg', text: 'Das Weite Meer! In seiner Mitte soll eine Stadt nur für Piraten liegen: Rumburg. Dort fragt man nach Long John und dem Baron.' },
+    pieces: { goal: () => (SF.chapter ? SF.chapter.pieceGoal() : ''), text: () => (SF.chapter ? SF.chapter.pieceText() : '') },
+    abyss: { goal: 'schlund', text: 'Der Kompass der Tiefe ist ganz! Seine Nadel zeigt zum Schlund ganz im Südosten. Dort sucht der Baron das Herz des Meeres.' },
+    done5: { text: '' }, // ganz durchgespielt: freie Fahrt zwischen allen drei Meeren, Geheimnisse für 100 %
   };
   const ORDER = Object.keys(STEPS);
 
@@ -57,8 +65,15 @@ window.SF = window.SF || {};
   // Ist die Story schon bei diesem Schritt angekommen (oder weiter)?
   const reached = id => ORDER.indexOf(step()) >= ORDER.indexOf(id);
   const goal = () => {
-    const g = (STEPS[step()] || {}).goal || '';
-    return typeof g === 'function' ? g() : g;
+    const raw = (STEPS[step()] || {}).goal || '';
+    const g = typeof raw === 'function' ? raw() : raw;
+    // Ziel in einem anderen Meer: erst zum Tor (Sturmtor oder Mahlstrom), das dorthin führt
+    const p = g && SF.world && SF.world.placeById ? SF.world.placeById[g] : null;
+    if (p && p.map && SF.world.map && p.map !== SF.world.map()) {
+      const gate = SF.world.PLACES.find(q => q.gate === p.map) || SF.world.PLACES.find(q => q.gate);
+      return gate ? gate.id : '';
+    }
+    return g;
   };
   const goalText = () => {
     const t = (STEPS[step()] || {}).text || '';

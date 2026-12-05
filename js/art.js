@@ -143,6 +143,23 @@ window.SF = window.SF || {};
       fill="#2aa8a0" ${LINE}/><path d="M${x + w * 0.3} ${y + w * 1.04} q${w * 0.1} ${w * 0.06} ${w * 0.2} 0 M${x + w * 0.42} ${y + w * 1.16} q${w * 0.1} ${w * 0.06} ${w * 0.2} 0" stroke="#167a72" stroke-width="1.2" fill="none"/>
     ${fig('1.10.6.0.4.8.0', x, y, w)}`;
 
+  // Palme (x, y: Fuß des Stamms)
+  const palm = (x, y, h, lean = 8) => {
+    const tx = x + lean;
+    const ty = y - h;
+    return `<path d="M${x - 3} ${y} Q${x + lean * 0.2} ${y - h * 0.5} ${tx - 2} ${ty} h5 Q${x + lean * 0.2 + 5} ${y - h * 0.5} ${x + 4} ${y} Z" fill="#8a6038" ${LINE}/>
+      ${[[-30, 6], [-18, -10], [4, -14], [24, -6], [30, 10]].map(([dx, dy]) => `<path d="M${tx} ${ty} Q${tx + dx * 0.5} ${ty + dy - 10} ${tx + dx} ${ty + dy} Q${tx + dx * 0.45} ${ty + dy * 0.4 - 2} ${tx} ${ty} Z" fill="#3a9a4a" ${LINE}/>`).join('')}
+      <circle cx="${tx - 3}" cy="${ty + 4}" r="3.5" fill="#6a4020" ${LINE}/><circle cx="${tx + 4}" cy="${ty + 5}" r="3.5" fill="#6a4020" ${LINE}/>`;
+  };
+
+  // Piratenflagge mit Totenkopf (x, y: Fuß der Stange)
+  const skullFlag = (x, y, color = '#1a1a20') => `<path d="M${x} ${y} V${y - 30}" stroke="${INK}" stroke-width="2"/>
+    <path d="M${x} ${y - 30} h22 q-4 6 0 12 h-22 z" fill="${color}" ${LINE}/>
+    <circle cx="${x + 10}" cy="${y - 25}" r="3.4" fill="#f4f0e6"/><path d="M${x + 5} ${y - 19} l10 -3 M${x + 5} ${y - 22} l10 3" stroke="#f4f0e6" stroke-width="1.4"/>`;
+
+  // Schwarze Segel für Piratenschiffe
+  const BLACK_SAILS = { '#ece4cc': '#18181e', '#f4efe0': '#18181e', '#c0392b': '#18181e' };
+
   // ---------- Szenen ----------
 
   const SCENES = {
@@ -619,6 +636,223 @@ window.SF = window.SF || {};
         <ellipse cx="200" cy="124" rx="18" ry="11" fill="#fff" ${LINE}/><circle cx="214" cy="116" r="8" fill="#fff" ${LINE}/>
         <path d="M220 116 l12 3 l-12 3 z" fill="#f0a030" ${LINE}/><circle cx="216" cy="114" r="1.6" fill="${INK}"/>
         <ellipse cx="236" cy="121" rx="5" ry="6" fill="#f0a030" stroke="#8a4a08" stroke-width="1.2" class="sc-twinkle"/></g>`),
+    // ---------- Kapitel 9 bis 11: Das Weite Meer ----------
+
+    // Kapitel 9: Ausbruch aus dem Hafenkerker – zwei Gestalten rudern im Mondlicht davon
+    ausbruch: () => scene('ausbruch', lin('ausbruch-sky', ['#060a18', '#16244a', '#2e3e6a']) + lin('ausbruch-sea', ['#16304e', '#050c18']) +
+      lin('ausbruch-wall', ['#5e5a54', '#2e2b28'], 1, 0) + rad('ausbruch-lamp', '#ffc860', 0.8), `
+      <rect width="400" height="240" fill="url(#ausbruch-sky)"/>
+      ${stars(40, 91, 130)}
+      ${moon(304, 48, 18)}
+      <g class="sc-drift" opacity=".45"><ellipse cx="240" cy="84" rx="80" ry="6" fill="#3a4a6e"/><ellipse cx="360" cy="106" rx="60" ry="5" fill="#3a4a6e"/></g>
+      <rect x="0" y="168" width="400" height="72" fill="url(#ausbruch-sea)"/>
+      ${glint(304, 176, 236, '#e8e4c0', 22)}
+      ${shimmer(176, 236, 'rgba(170,200,255,.3)', 17)}
+      <path d="M0 22 h150 v176 h-150 z" fill="url(#ausbruch-wall)" ${LINE}/>
+      ${[0, 1, 2, 3, 4, 5, 6, 7].map(r => `<path d="M0 ${44 + r * 22} H150" stroke="#24211e" stroke-width="1.5"/>${[0, 1, 2, 3].map(c => `<path d="M${c * 40 + (r % 2) * 20 + 10} ${22 + r * 22} v22" stroke="#24211e" stroke-width="1.5"/>`).join('')}`).join('')}
+      <path d="M0 22 V8 h18 v14 h16 V8 h18 v14 h16 V8 h18 v14 h16 V8 h18 v14 h16 V8 h14 v14" fill="#4a4640" ${LINE}/>
+      <rect x="70" y="60" width="44" height="42" fill="#0a0c14" ${LINE}/>
+      <path d="M80 60 Q76 82 64 100 M92 60 V102 M104 60 Q110 80 124 94" stroke="#3a3a3a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M96 102 Q104 120 98 138 Q92 156 104 172 Q112 182 108 196" stroke="#e8e4d8" stroke-width="5" fill="none" stroke-linecap="round"/>
+      ${[[99, 116], [97, 146], [106, 174]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#e8e4d8" ${LINE}/>`).join('')}
+      <circle cx="30" cy="126" r="30" fill="url(#ausbruch-lamp)" class="sc-glow"/>
+      <rect x="20" y="114" width="20" height="24" fill="#ffd27a" ${LINE} class="flicker"/><path d="M30 114 v24 M20 126 h20" stroke="${INK}" stroke-width="1.5"/>
+      ${[[20, 44], [44, 36], [128, 40]].map(([x, y], i) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="20" font-weight="900" fill="#ff6b5a" stroke="${INK}" stroke-width=".8" class="sc-twinkle" style="animation-delay:${i * 0.3}s">!</text>`).join('')}
+      <path d="M0 196 Q40 184 80 192 Q120 182 164 194 L172 214 H0 Z" fill="#24242c" ${LINE}/>
+      <path d="M150 190 q12 -4 24 0 M160 202 q12 -4 24 0 M172 212 q12 -4 24 0" stroke="rgba(200,220,255,.45)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <g class="sc-bob">
+        ${fig('1.1.3.3.2.4.1', 206, 128, 58)}${fig('0.5.3.3.1.6.2', 252, 124, 60)}
+        <path d="M190 180 L318 180 L302 200 L204 200 Z" fill="#5a3a1e" ${LINE}/><path d="M194 184 H312" stroke="#7a5230" stroke-width="2"/>
+        <path d="M206 184 L176 204 M304 184 L334 206" stroke="#8a6038" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M172 202 l-8 6 M332 204 l8 6" stroke="#8a6038" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      ${glint(260, 204, 224, '#e8e4c0', 30)}
+      <g class="sc-bob" style="animation-delay:-1s"><path d="M196 52 q8 -10 16 0 q8 -10 16 0" stroke="#f4f6f8" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="206" y="54" width="12" height="8" rx="1" fill="#f3e6c4" ${LINE} transform="rotate(-10 212 58)"/></g>`, 0.5),
+
+    // Der Mahlstrom: ein Strudel so groß wie ein Hafen
+    mahlstrom: () => scene('mahlstrom', lin('mahlstrom-sky', ['#0e1218', '#283444', '#46586a']) + lin('mahlstrom-sea', ['#2a5068', '#0e2030']) +
+      rad('mahlstrom-eye', '#010407', 1), `
+      <rect width="400" height="240" fill="url(#mahlstrom-sky)"/>
+      ${clouds([[60, 30, 2], [200, 22, 2.4], [340, 34, 2], [130, 56, 1.4]], '#1c232c', 0.95)}
+      <path d="M296 24 l-12 34 h11 l-15 38 l30 -48 h-12 l10 -24 z" fill="#fff6c8" class="sc-twinkle"/>
+      <rect x="0" y="84" width="400" height="156" fill="url(#mahlstrom-sea)"/>
+      <path d="M0 88 Q50 80 100 88 T200 86 T300 88 T400 84" stroke="rgba(255,255,255,.4)" stroke-width="2" fill="none"/>
+      <g transform="translate(200 164) scale(1 .36)"><g class="sc-spin">
+        ${[196, 166, 138, 112, 88, 66, 46].map((r, i) => `<circle r="${r}" fill="none" stroke="${i % 2 ? 'rgba(235,245,255,.6)' : '#4a7c96'}" stroke-width="${(9 - i).toFixed(0)}" stroke-dasharray="${70 - i * 7} ${30 + i * 3}" stroke-linecap="round"/>`).join('')}
+        ${[0, 1, 2, 3].map(i => `<path d="M0 0 C${[40, 0, -40, 0][i]} ${[0, 40, 0, -40][i]} ${[90, -60, -90, 60][i]} ${[60, 90, -60, -90][i]} ${[150, -130, -150, 130][i]} ${[60, 130, -60, -130][i]}" stroke="rgba(255,255,255,.35)" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}
+      </g></g>
+      <ellipse cx="200" cy="164" rx="44" ry="15" fill="url(#mahlstrom-eye)"/>
+      <ellipse cx="200" cy="164" rx="20" ry="6" fill="#010305"/>
+      ${[[94, 196, 20], [300, 140, -30], [252, 200, 50]].map(([x, y, a], i) => `<g class="sc-bob" style="animation-delay:${i * -0.8}s"><rect x="${x}" y="${y}" width="14" height="18" rx="4" fill="#8a5a2b" ${LINE} transform="rotate(${a} ${x + 7} ${y + 9})"/></g>`).join('')}
+      <g class="sc-bob"><g transform="rotate(14 120 120)">${myShip(44, 52, 132)}</g></g>
+      ${(() => { let d = ''; const r = rng(77); for (let i = 0; i < 46; i++) { const x = r() * 420; const y = r() * 240; d += `M${x.toFixed(0)} ${y.toFixed(0)} l-5 16 `; } return `<path d="${d}" stroke="rgba(210,225,240,.3)" stroke-width="1.5" class="sc-drift"/>`; })()}`, 0.6),
+
+    // Das Weite Meer im Morgenlicht: Eisberge, ein rauchender Vulkan und mittendrin Rumburg
+    weite: () => scene('weite', lin('weite-sky', ['#3a6ab8', '#8ab8e0', '#f8d8a8', '#ffc890']) + lin('weite-sea', ['#3a88b0', '#1a5878', '#0c3048']), `
+      <rect width="400" height="240" fill="url(#weite-sky)"/>
+      <g opacity=".22">${rays(256, 128, 18, 260, '#fff4c8', 1, 0.05)}</g>
+      ${sun(256, 122, 15, '#fff2b8')}
+      ${clouds([[70, 40, 1.2], [180, 62, 0.7], [336, 36, 1]], '#ffffff', 0.7)}
+      <rect x="0" y="128" width="400" height="112" fill="url(#weite-sea)"/>
+      <path d="M6 128 l14 -24 l8 8 l10 -18 l18 34 z M62 128 l9 -12 l11 12 z" fill="#eef8ff" stroke="#7aa0b8" stroke-width="1"/>
+      <path d="M20 104 l8 8 l-6 16 z" fill="#c8e4f4"/>
+      <path d="M318 128 l26 -28 h12 l28 28 z" fill="#5a4a48" stroke="#3a2a28" stroke-width="1"/><path d="M344 100 h12 l-3 7 h-6 z" fill="#ff7a30" class="flicker"/>
+      <g class="sc-drift" fill="#6a6060" opacity=".55"><ellipse cx="352" cy="88" rx="10" ry="7"/><ellipse cx="360" cy="72" rx="14" ry="9"/><ellipse cx="374" cy="52" rx="18" ry="11"/></g>
+      <path d="M140 128 q18 -16 40 -12 q18 -10 36 2 q10 4 14 10 z" fill="#4a8a4a" stroke="#2e5a30" stroke-width="1"/>
+      ${[152, 166, 180, 194, 208, 220].map((x, i) => `<path d="M${x} ${124 - (i % 3) * 3} v-12" stroke="${INK}" stroke-width="1"/><path d="M${x} ${112 - (i % 3) * 3} h7 l-2 3 l2 3 h-7 z" fill="${['#c0392b', '#1a1a20', '#f0b030', '#3a8ad0', '#1a1a20', '#9a5ac8'][i]}"/>`).join('')}
+      ${glint(256, 134, 206, '#fff2b8', 30)}${shimmer(134, 236, 'rgba(255,255,255,.4)', 29)}${waves(160)}
+      <g class="sc-bob">${myShip(14, 120, 150)}</g>
+      ${gulls([[124, 70], [150, 58], [296, 84]])}`),
+
+    // Rumburg, die Republik der Piraten (Hafenbild: Streifen y 96 bis 192)
+    rumburg: () => scene('rumburg', lin('rumburg-sky', ['#3a8ad0', '#9ad0ec', '#ffe0a8']) + lin('rumburg-sea', ['#2a9ab0', '#0e4a64']) + lin('rumburg-hill', ['#5aa84a', '#2e6a30']) +
+      rad('rumburg-lamp', '#ffd27a', 0.6), `
+      <rect width="400" height="240" fill="url(#rumburg-sky)"/>
+      ${sun(64, 46, 15)}
+      ${clouds([[170, 36, 1], [324, 28, 1.2]])}
+      ${gulls([[206, 58], [232, 46], [120, 76]])}
+      <path d="M0 136 Q60 84 140 98 Q200 68 262 94 Q330 78 400 116 V176 H0 Z" fill="url(#rumburg-hill)" ${LINE}/>
+      ${palm(118, 112, 34, 6)}${palm(286, 100, 30, -8)}${palm(372, 116, 28, 6)}
+      <rect x="0" y="172" width="400" height="68" fill="url(#rumburg-sea)"/>
+      ${shimmer(176, 236, 'rgba(255,255,255,.38)', 31)}
+      ${[[10, 46, 34, '#e05a4a'], [70, 40, 28, '#f0b030'], [130, 48, 38, '#4aa0d0'], [236, 44, 32, '#9a5ac8'], [292, 40, 28, '#3ab07a'], [344, 46, 36, '#e0803a']].map(([x, w, h, c], i) => `
+        ${[x + 6, x + w - 8].map(px => `<rect x="${px}" y="152" width="4" height="28" fill="#5a3a1e" ${LINE}/>`).join('')}
+        <rect x="${x}" y="${152 - h}" width="${w}" height="${h}" fill="${c}" ${LINE}/>
+        <rect x="${x + w - 7}" y="${152 - h}" width="7" height="${h}" fill="rgba(0,0,0,.16)"/>
+        <path d="M${x - 5} ${152 - h} L${x + w / 2} ${134 - h} L${x + w + 5} ${152 - h} Z" fill="#c8a050" ${LINE}/>
+        <path d="M${x + 4} ${148 - h} L${x + w / 2} ${138 - h} M${x + w - 4} ${148 - h} L${x + w / 2} ${138 - h}" stroke="#9a7838" stroke-width="1.2"/>
+        <rect x="${x + 6}" y="${160 - h}" width="9" height="9" fill="#ffd27a" ${LINE} class="flicker" style="animation-delay:${i * 0.3}s"/>
+        <rect x="${x + w - 18}" y="136" width="9" height="16" rx="2" fill="#4a2d14" ${LINE}/>
+        ${i % 2 ? '' : skullFlag(x + w / 2, 134 - h)}`).join('')}
+      <rect x="0" y="150" width="400" height="6" fill="#8a6038" ${LINE}/>
+      <path d="M196 150 V104" stroke="#5a3a1e" stroke-width="4"/><rect x="162" y="104" width="70" height="18" rx="2" fill="#e8d4a8" ${LINE} transform="rotate(-4 197 113)"/>
+      <text x="197" y="117" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="900" font-size="10" fill="#5a2a1a" transform="rotate(-4 197 113)">RUMBURG</text>
+      ${[[178, 140], [188, 140], [183, 130]].map(([x, y]) => `<rect x="${x}" y="${y}" width="9" height="10" rx="2" fill="#8a5a2b" ${LINE}/>`).join('')}
+      ${lantern(226, 150, 'rumburg-lamp')}
+      <g class="sc-bob">${ship('sloop', 2, 118, 78, BLACK_SAILS)}</g>
+      <g class="sc-bob" style="animation-delay:-1.5s">${ship('brig', 290, 112, 104, BLACK_SAILS)}</g>
+      ${waves(186)}`),
+
+    // Das Leuchtfeuer: ein Fischerdorf um einen alten Leuchtturm (Hafenbild: Streifen y 100 bis 196)
+    leuchtturm: () => scene('leuchtturm', lin('leuchtturm-sky', ['#22284a', '#6a4a7a', '#e88a6a', '#f8c080']) + lin('leuchtturm-sea', ['#3a5a80', '#142438']) +
+      lin('leuchtturm-beam', [['#fff4c0', 0.55], ['#fff4c0', 0]], 1, 0) + rad('leuchtturm-glow', '#fff0a0', 0.95), `
+      <rect width="400" height="240" fill="url(#leuchtturm-sky)"/>
+      ${stars(12, 5, 60)}
+      ${sun(130, 150, 18, '#ffcf80')}
+      ${clouds([[60, 50, 1], [200, 36, 1.3]], '#f0a890', 0.5)}
+      <path d="M310 46 L0 10 L0 92 Z" fill="url(#leuchtturm-beam)" class="sc-glow"/>
+      <rect x="0" y="172" width="400" height="68" fill="url(#leuchtturm-sea)"/>
+      ${glint(130, 178, 230, '#ffcf80', 26)}${shimmer(178, 236, 'rgba(255,220,180,.35)', 41)}
+      <path d="M250 176 Q262 146 290 140 Q330 132 360 146 Q392 156 400 176 Z" fill="#4a4048" ${LINE}/>
+      <path d="M296 146 L304 58 H332 L340 146 Z" fill="#f4f0e6" ${LINE}/>
+      ${[0, 1, 2].map(i => `<path d="M${298.5 + i * 2} ${126 - i * 26} L${300.5 + i * 2} ${112 - i * 26} H${335.5 - i * 2} L${337.5 - i * 2} ${126 - i * 26} Z" fill="#c0392b"/>`).join('')}
+      <rect x="300" y="50" width="36" height="10" fill="#3a3a40" ${LINE}/>
+      <rect x="306" y="32" width="24" height="18" fill="#ffe9a0" ${LINE} class="flicker"/><path d="M318 32 v18" stroke="${INK}" stroke-width="1.5"/>
+      <path d="M302 32 L318 18 L334 32 Z" fill="#3a3a40" ${LINE}/>
+      <circle cx="318" cy="41" r="34" fill="url(#leuchtturm-glow)" class="sc-glow"/>
+      <rect x="312" y="118" width="12" height="18" rx="5" fill="#4a2d14" ${LINE}/>
+      ${[[20, 44, 30, '#7a8aa0'], [74, 40, 26, '#a07a5a'], [190, 42, 30, '#6a8a7a']].map(([x, w, h, c], i) => `
+        <rect x="${x}" y="${170 - h}" width="${w}" height="${h}" fill="${c}" ${LINE}/>
+        <path d="M${x - 4} ${170 - h} L${x + w / 2} ${152 - h} L${x + w + 4} ${170 - h} Z" fill="#5a3a2a" ${LINE}/>
+        <rect x="${x + 6}" y="${178 - h}" width="9" height="9" fill="#ffd27a" ${LINE} class="flicker" style="animation-delay:${i * 0.4}s"/>`).join('')}
+      <path d="M120 170 V136 M168 170 V136 M120 140 Q144 160 168 140" stroke="#5a3a1e" stroke-width="2.5" fill="none"/>
+      <path d="M124 144 L164 144 M128 152 L160 152 M134 160 L154 160 M130 140 L140 166 M144 142 V168 M158 140 L148 166" stroke="#a89878" stroke-width="1" fill="none"/>
+      <rect x="0" y="168" width="250" height="5" fill="#7a5632" ${LINE}/>
+      ${[30, 90, 150, 210].map(x => `<rect x="${x}" y="172" width="5" height="14" fill="#4a2d14"/>`).join('')}
+      <g class="sc-bob"><path d="M150 196 L214 196 L204 208 L160 208 Z" fill="#a0603a" ${LINE}/><path d="M182 196 V172 L200 192 Z" fill="#f4efe0" ${LINE}/></g>
+      ${waves(196)}`),
+
+    // Die Regatta von Rumburg: bunte Segel, Bojen und eine jubelnde Menge
+    regatta: () => scene('regatta', seaSky('regatta', ['#2f86d8', '#8ac8ec', '#eef4f0']) + rad('regatta-smoke', '#ffffff', 0.8), `${seaBase('regatta')}
+      <path d="M0 18 Q100 40 200 18 T400 18" stroke="${INK}" stroke-width="1.2" fill="none"/>
+      ${[...Array(16)].map((_, i) => { const x = 8 + i * 25; const y = 18 + Math.sin((x / 400) * Math.PI * 2) * 11; return `<path d="M${x} ${y.toFixed(1)} l6 12 l6 -12 z" fill="${['#c0392b', '#f0b030', '#3a8ad0', '#3ab07a'][i % 4]}" ${LINE} stroke-width="1"/>`; }).join('')}
+      <path d="M0 160 L0 112 L60 112 L74 160 Z" fill="#8a6038" ${LINE}/>
+      ${[[6, 96], [18, 92], [30, 98], [42, 90], [54, 96]].map(([x, y], i) => `<g class="sc-bob" style="animation-delay:${i * 0.25}s"><circle cx="${x}" cy="${y}" r="6" fill="${['#f0c8a0', '#c89070', '#f0d0b0', '#a07050', '#e8b890'][i]}" ${LINE}/><rect x="${x - 6}" y="${y + 6}" width="12" height="12" fill="${['#c0392b', '#3a8ad0', '#f0b030', '#3ab07a', '#9a5ac8'][i]}" ${LINE}/></g>`).join('')}
+      <rect x="62" y="104" width="16" height="8" rx="3" fill="#2a2a30" ${LINE}/><circle cx="92" cy="100" r="16" fill="url(#regatta-smoke)" class="sc-glow"/>
+      ${[[130, 190, '#c0392b'], [214, 170, '#f4f0e6'], [292, 186, '#c0392b'], [356, 168, '#f4f0e6']].map(([x, y, c], i) => `<g class="sc-bob" style="animation-delay:${i * -0.6}s"><path d="M${x} ${y - 22} V${y - 6}" stroke="${INK}" stroke-width="1.5"/><path d="M${x} ${y - 22} l10 4 l-10 4 z" fill="#f0b030" ${LINE} stroke-width="1"/>
+        <path d="M${x - 9} ${y} Q${x - 9} ${y - 12} ${x} ${y - 12} Q${x + 9} ${y - 12} ${x + 9} ${y} Z" fill="${c}" ${LINE}/></g>`).join('')}
+      <g class="sc-bob" style="animation-delay:-2s">${ship('brig', 250, 78, 96, { '#f4efe0': '#7ab8e8' })}</g>
+      <g class="sc-bob" style="animation-delay:-1s">${ship('sloop', 310, 104, 74, { '#f4efe0': '#f0b030' })}</g>
+      <g class="sc-bob">${myShip(106, 92, 130)}</g>
+      <path d="M96 196 q16 -6 32 0 M84 206 q16 -6 32 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`),
+
+    // Die Feuerzähne: glühende Felsnadeln, Asche und eine Fregatte mit schwarzen Segeln
+    feuerzaehne: () => scene('feuerzaehne', lin('feuerzaehne-sky', ['#1a0a0a', '#5a1a10', '#c04a1a', '#f0901a']) + lin('feuerzaehne-sea', ['#4a2018', '#120806']) +
+      rad('feuerzaehne-glow', '#ff8a30', 0.8), `
+      <rect width="400" height="240" fill="url(#feuerzaehne-sky)"/>
+      <g class="sc-drift" fill="#2a1a18" opacity=".7"><ellipse cx="80" cy="40" rx="90" ry="18"/><ellipse cx="300" cy="30" rx="110" ry="20"/><ellipse cx="200" cy="66" rx="70" ry="10"/></g>
+      <rect x="0" y="156" width="400" height="84" fill="url(#feuerzaehne-sea)"/>
+      ${glint(200, 162, 226, '#ff9a40', 34)}${shimmer(162, 236, 'rgba(255,150,80,.35)', 53)}
+      ${[[20, 160, 34, 120], [76, 160, 24, 70], [304, 160, 30, 104], [356, 160, 40, 140]].map(([x, y, w, h], i) => `
+        <path d="M${x} ${y} L${x + w * 0.35} ${y - h} L${x + w * 0.55} ${y - h * 0.7} L${x + w * 0.7} ${y - h * 0.86} L${x + w} ${y} Z" fill="#1a1414" ${LINE}/>
+        <path d="M${x + w * 0.35} ${y - h * 0.8} L${x + w * 0.45} ${y - h * 0.5} L${x + w * 0.4} ${y - h * 0.3} L${x + w * 0.55} ${y - h * 0.1}" stroke="#ff7a20" stroke-width="2.5" fill="none" class="flicker" style="animation-delay:${i * 0.3}s"/>
+        <circle cx="${x + w * 0.35}" cy="${y - h}" r="${w * 0.5}" fill="url(#feuerzaehne-glow)" class="sc-glow"/>`).join('')}
+      <g class="sc-bob">${ship('frigate', 128, 64, 156, { '#ece4cc': '#141418', '#3b2a1a': '#101014', '#16181d': '#c0392b' })}</g>
+      ${(() => { const r = rng(55); let o = ''; for (let i = 0; i < 30; i++) o += `<circle cx="${(r() * 400).toFixed(0)}" cy="${(r() * 160).toFixed(0)}" r="${(0.8 + r() * 1.4).toFixed(1)}" fill="#ffb060" class="sc-twinkle" style="animation-delay:${(r() * 2).toFixed(1)}s"/>`; return o; })()}
+      <path d="M0 240 L0 196 Q30 180 70 186 Q100 190 116 214 L124 240 Z" fill="#241a18" ${LINE}/>
+      ${fig('1.1.3.3.2.4.1', 6, 116, 92)}`, 0.5),
+
+    // Der Leviathan: eine Seeschlange, so lang wie zehn Schiffe
+    leviathan: () => scene('leviathan', lin('leviathan-sky', ['#08140e', '#1e3a2e', '#3a5a48']) + lin('leviathan-sea', ['#1e4a44', '#06140f']) +
+      rad('leviathan-eye', '#ffe070', 0.95) + lin('leviathan-skin', ['#3a8a6a', '#1a4a3a'], 1, 1), `
+      <rect width="400" height="240" fill="url(#leviathan-sky)"/>
+      ${clouds([[50, 30, 2], [180, 20, 2.2], [330, 34, 2]], '#0e1c16', 0.95)}
+      <path d="M150 0 l-10 30 h10 l-14 34 l26 -42 h-11 l8 -22 z" fill="#e8fff0" class="sc-twinkle"/>
+      <rect x="0" y="150" width="400" height="90" fill="url(#leviathan-sea)"/>
+      ${shimmer(156, 236, 'rgba(180,255,220,.25)', 67)}
+      ${[[34, 200, 108, 150], [124, 206, 186, 160]].map(([a, y, b, top]) => `<path d="M${a} ${y} Q${(a + b) / 2} ${top - 40} ${b} ${y}" stroke="${INK}" stroke-width="34" fill="none" stroke-linecap="round"/>
+        <path d="M${a} ${y} Q${(a + b) / 2} ${top - 40} ${b} ${y}" stroke="url(#leviathan-skin)" stroke-width="30" fill="none" stroke-linecap="round"/>
+        <path d="M${a + 10} ${y - 18} Q${(a + b) / 2} ${top - 46} ${b - 10} ${y - 18}" stroke="#7ac8a0" stroke-width="4" fill="none" stroke-dasharray="6 6"/>
+        <path d="M${a - 6} ${y + 2} q12 -10 24 0 M${b - 18} ${y + 2} q12 -10 24 0" stroke="#e8fff4" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}
+      <g class="sc-bob" style="animation-delay:-1s">
+        <path d="M228 220 C226 150 248 108 288 84" stroke="${INK}" stroke-width="44" fill="none" stroke-linecap="round"/>
+        <path d="M228 220 C226 150 248 108 288 84" stroke="url(#leviathan-skin)" stroke-width="40" fill="none" stroke-linecap="round"/>
+        <path d="M244 214 C244 156 262 120 294 100" stroke="#c8d890" stroke-width="10" fill="none" stroke-dasharray="10 5"/>
+        ${[[214, 180], [214, 150], [222, 124], [236, 102], [254, 86]].map(([x, y]) => `<path d="M${x} ${y} l-14 -6 l12 -6 z" fill="#7a3a5a" ${LINE}/>`).join('')}
+        <path d="M262 92 Q258 56 296 50 Q336 48 356 66 Q362 76 348 80 L304 84 Q292 98 270 98 Z" fill="url(#leviathan-skin)" ${LINE}/>
+        <path d="M274 96 L346 84 Q344 104 318 110 L282 110 Z" fill="#1a4a3a" ${LINE}/>
+        <path d="M282 98 L344 86 L340 94 L286 104 Z" fill="#7a1a2a"/>
+        ${[290, 302, 314, 326, 338].map(x => `<path d="M${x} ${99 - (x - 290) * 0.2} l3 6 l3 -6.6 z" fill="#f4f0e6"/>`).join('')}
+        <circle cx="306" cy="62" r="20" fill="url(#leviathan-eye)" class="sc-glow"/>
+        <ellipse cx="306" cy="62" rx="8" ry="6" fill="#ffe070" ${LINE}/><ellipse cx="306" cy="62" rx="2" ry="5" fill="${INK}"/>
+        <path d="M278 58 l-16 -18 l20 8 l-4 -20 l14 18 z" fill="#7a3a5a" ${LINE}/>
+      </g>
+      <g class="sc-bob"><g transform="rotate(-10 70 170)">${myShip(14, 120, 96)}</g></g>
+      <path d="M200 222 q14 -12 28 0 q14 -12 28 0" stroke="#e8fff4" stroke-width="3" fill="none" stroke-linecap="round"/>`, 0.55),
+
+    // Das Herz des Meeres: eine Perle so groß wie ein Kürbis, ganz unten im Schlund
+    herz: () => scene('herz', lin('herz-sea', ['#0e4a6a', '#082a44', '#020a16']) + rad('herz-glow', '#bff8ff', 0.95) + lin('herz-ray', [['#c8f4ff', 0.3], ['#c8f4ff', 0]]) +
+      lin('herz-pearl', ['#ffffff', '#d8eef8', '#a8c8e8'], 1, 1), `
+      <rect width="400" height="240" fill="url(#herz-sea)"/>
+      ${[60, 150, 250, 330].map((x, i) => `<path d="M${x} 0 L${x + 36} 0 L${x + 10 - i * 6} 200 L${x - 26 - i * 6} 200 Z" fill="url(#herz-ray)" class="sc-glow" style="animation-delay:${i * 0.5}s"/>`).join('')}
+      <path d="M0 0 L60 0 Q40 60 70 110 Q50 170 90 240 H0 Z M400 0 L340 0 Q366 70 330 120 Q360 180 316 240 H400 Z" fill="#06121c" ${LINE}/>
+      <path d="M20 60 q16 10 30 0 M10 150 q16 10 34 2 M360 70 q-14 10 -28 0 M372 170 q-14 10 -30 2" stroke="#1a3a4a" stroke-width="3" fill="none"/>
+      <circle cx="200" cy="150" r="110" fill="url(#herz-glow)" class="sc-glow"/>
+      <g opacity=".16">${rays(200, 160, 12, 130, '#dff8ff', 1, 0.05)}</g>
+      <path d="M110 212 Q120 180 200 176 Q280 180 290 212 Q250 230 200 230 Q150 230 110 212 Z" fill="#c890b0" ${LINE}/>
+      ${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${200 + (i - 2.5) * 30} 228 L200 180" stroke="#a06a8a" stroke-width="1.5"/>`).join('')}
+      <path d="M118 176 Q130 110 200 104 Q270 110 282 176 Q240 160 200 162 Q160 160 118 176 Z" fill="#d8a0c0" ${LINE}/>
+      ${[0, 1, 2, 3, 4].map(i => `<path d="M${150 + i * 25} 166 L${160 + i * 20} 112" stroke="#b07898" stroke-width="1.5"/>`).join('')}
+      <g class="sc-bob"><circle cx="200" cy="170" r="30" fill="url(#herz-pearl)" ${LINE}/>
+        <ellipse cx="190" cy="160" rx="10" ry="6" fill="#ffffff" opacity=".8"/><circle cx="212" cy="182" r="5" fill="#ffffff" opacity=".35"/></g>
+      ${(() => { const r = rng(37); let o = ''; for (let i = 0; i < 18; i++) o += `<circle cx="${(90 + r() * 220).toFixed(0)}" cy="${(r() * 150).toFixed(0)}" r="${(1.5 + r() * 3).toFixed(1)}" fill="none" stroke="#dff8ff" stroke-width="1" class="sc-twinkle" style="animation-delay:${(r() * 2).toFixed(1)}s"/>`; return o; })()}
+      ${[[110, 70, 1], [270, 50, -1], [300, 100, -1]].map(([x, y, d], i) => `<g class="sc-drift" style="animation-delay:${i}s"><path d="M${x} ${y} q${10 * d} -8 ${20 * d} 0 q${-10 * d} 8 ${-20 * d} 0 z M${x} ${y} l${-8 * d} -6 v12 z" fill="#0c3a50"/></g>`).join('')}`, 0.5),
+
+    // Der Baron auf seiner Insel mit einer einzigen Palme
+    baroninsel: () => scene('baroninsel', seaSky('baroninsel', ['#3a9ae0', '#9ad4f0', '#f0f4e0']), `${seaBase('baroninsel')}
+      <g class="sc-bob" style="animation-delay:-2s">${myShip(312, 112, 64)}</g>
+      <ellipse cx="190" cy="190" rx="110" ry="22" fill="#5ac8d0" opacity=".6"/>
+      <path d="M100 194 Q120 170 190 168 Q262 170 282 194 Q240 206 190 206 Q140 206 100 194 Z" fill="#f0d898" ${LINE}/>
+      <path d="M126 186 q10 -4 20 0 M230 184 q10 -4 20 0" stroke="#d8b870" stroke-width="2" fill="none"/>
+      ${palm(236, 176, 92, 14)}
+      ${gulls([[262, 70]])}
+      ${fig('0.5.3.3.1.6.2', 136, 96, 82)}
+      <circle cx="210" cy="160" r="9" fill="#6a4020" ${LINE}/><circle cx="207" cy="157" r="1.5" fill="${INK}"/><circle cx="212" cy="157" r="1.5" fill="${INK}"/>
+      ${[[150, 128], [196, 122], [160, 150], [190, 150]].map(([x, y], i) => `<path d="M${x} ${y} q-3 6 0 8 q3 -2 0 -8 z" fill="#7ac8f0" ${LINE} stroke-width=".8" class="sc-twinkle" style="animation-delay:${i * 0.4}s"/>`).join('')}
+      <path d="M160 104 q8 6 18 0" stroke="#3a8a4a" stroke-width="3" fill="none"/>
+      <g class="sc-bob"><ellipse cx="258" cy="190" rx="8" ry="5" fill="#e0503a" ${LINE}/><path d="M250 186 l-6 -6 M266 186 l6 -6" stroke="#e0503a" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="255" cy="185" r="1.4" fill="${INK}"/><circle cx="261" cy="185" r="1.4" fill="${INK}"/></g>`),
   };
 
   // Himmel und Meer für die Begegnungen (Tag)
@@ -637,5 +871,5 @@ window.SF = window.SF || {};
   // Szene als SVG-Text (unbekannter Name: Port Dublone)
   const draw = name => (SCENES[name] || SCENES.hafen)();
 
-  SF.art = { SCENES, draw, INK, LINE, scene, lin, rad, sun, moon, stars, shimmer, glint, waves, clouds, gulls, coin, rays, lantern, houses, bank, ship, myShip, fig, klabauter, embed, rng };
+  SF.art = { SCENES, draw, INK, LINE, scene, palm, skullFlag, lin, rad, sun, moon, stars, shimmer, glint, waves, clouds, gulls, coin, rays, lantern, houses, bank, ship, myShip, fig, klabauter, embed, rng };
 })();

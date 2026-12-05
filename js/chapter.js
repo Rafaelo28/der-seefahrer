@@ -11,6 +11,11 @@
 // Kapitel 8 „Die versunkene Stadt“: Die Krone des Krakenkönigs zeigt Alt-Dublone. Drei Muschelsiegel sammeln (Türkislagune,
 // Bermuda-Dreieck in der Alten See, Korsarenkönigin), dann öffnet sich das Tor – und der Klabautermann erzählt, wer er
 // wirklich ist. Am Ende eine Entscheidung: den Schatz heben oder die Stadt erlösen.
+// Kapitel 9 „Der große Ausbruch“: Long John und der Baron brechen aus und fliehen durch den Mahlstrom ins Weite Meer.
+// Kapitel 10 „Das Weite Meer“: Rumburg, die Republik der Piraten; drei Stücke vom Kompass der Tiefe (Wüsteninsel
+// Sandkrone, die Regatta von Rumburg, Long John an den Feuerzähnen – er wechselt die Seiten).
+// Kapitel 11 „Das Herz des Meeres“: Im Schlund weckt der Baron den Leviathan. Danach reist man mit dem Herz des Meeres
+// in einem Augenblick zwischen allen drei Meeren.
 // Außerdem: Crew zum Anheuern (Kanonierin Karla, Navigator Nils).
 window.SF = window.SF || {};
 
@@ -25,6 +30,9 @@ window.SF = window.SF || {};
     jan: { name: 'Schiffsjunge Jan', role: 'Schiffsjunge', fig: '0.6.6.5.4.6.0' },
     longjohn: { name: 'Long John', fig: '1.1.3.3.2.4.1' }, // Dreispitz, Monokel, Schnurrbart, Papagei
     mira: { name: 'Perlentaucherin Mira', fig: '2.10.6.0.4.8.0' },
+    kora: { name: 'Kora, die Korsarenkönigin', fig: '1.4.1.0.2.2.3' },
+    lotte: { name: 'Leuchtturmwärterin Lotte', fig: '2.10.7.1.7.9.5' },
+    kiel: { name: 'Kapitän Kielschwein', fig: '3.3.2.2.7.0.8' },
     baron: { name: 'Der Bernstein-Baron', fig: '0.5.3.3.1.6.2' }, // Zylinder, Monokel, Schnurrbart, Anzug in Gold, Goldkette
   };
 
@@ -64,9 +72,9 @@ window.SF = window.SF || {};
         allein ausgedacht? Ha! Ich war nur die Hand. Der <b>Kopf</b> sitzt woanders und lacht sich reich. Aber im Kerker gibt es nur Wasser …
         Bring mir <b>2 Kisten Rum</b>, dann erzähl ich dir alles. Du hast ${rum}.`,
         action: { id: 'lj-rum', label: `${SF.icon('rum')} 2 Kisten Rum geben`, disabled: rum < 2 } });
-    } else if (h === 'dublone' && SF.story.reached('couriers') && !SF.story.reached('done2')) {
+    } else if (h === 'dublone' && SF.story.reached('couriers') && !SF.story.reached('done2') && !SF.story.reached('breakout')) {
       out.unshift({ who: 'longjohn', text: '<span class="muted small">(Im Hafenkerker.)</span> Der Baron hat mir ein eigenes Schiff versprochen. Bekommen hab ich ein Gitter. Hol ihn dir, Käpt’n – und grüß ihn von mir!' });
-    } else if (h === 'dublone' && SF.story.reached('done2')) {
+    } else if (h === 'dublone' && SF.story.reached('done2') && !SF.story.reached('breakout')) {
       out.unshift({ who: 'longjohn', text: '<span class="muted small">(Im Hafenkerker.)</span> Der Baron sitzt jetzt in der Zelle nebenan und zählt den ganzen Tag Kieselsteine. Wenigstens hab ich jemanden zum Würfeln – und diesmal gewinne ich!' });
     }
     // Kapitel 6: der lange Winter
@@ -92,6 +100,41 @@ window.SF = window.SF || {};
           ? 'Wasser haben wir, Fisch gäbe es genug – aber kein Boot traut sich hinaus. Am <b>Krakengrund im Nordwesten</b> haust der Krakenkönig. Kanonen, Käpt’n. Viele Kanonen.'
           : 'Neu-Dublone! Der Wegweiser steht schon, die Hafenbank bekommt gerade ihr Dach. Und kein einziges Stück Eis weit und breit.' });
       out.push({ who: 'berta', text: 'Kokosbrot! Hab ich hier erfunden. Kostet einen Bernstein – wie daheim. Nur wärmer.' });
+    }
+    // Kapitel 9 bis 11
+    if (h === 'dublone' && step() === 'breakout') {
+      out.unshift({ who: 'hinnerk', text: `${name()}! Gut, dass du da bist. Heute Morgen war der Kerker <b>leer</b> – ein Loch in der Wand, ein Seil aus Bettlaken.
+        Long John <b>und</b> der Baron sind weg! Und das ist noch nicht alles …`, action: { id: 'chase', label: 'Was ist noch passiert?' } });
+    } else if (h === 'dublone' && step() === 'maelstrom') {
+      out.unshift({ who: 'hinnerk', text: `Der <b>Mahlstrom</b> liegt ganz im Nordosten, hinter dem Vulkan. ${hullOk() ? 'Dein Rumpf hält das aus – viel Glück!'
+        : 'Lass in der <b>Werft</b> erst den <b>Rumpf verstärken</b>, sonst zerreißt dich der Strudel!'}` });
+    }
+    if (h === 'rumburg') {
+      const pc = pieces();
+      if (step() === 'pieces') {
+        out.unshift({ who: 'kora', text: `Drei Stücke vom <b>Kompass der Tiefe</b> brauchst du. ${pieceText()}` });
+        if (!pc.regatta) {
+          out.push({ who: 'kiel', text: SF.regatta && SF.regatta.armed()
+            ? 'Du bist angemeldet! Die Regatta startet, sobald du <b>ablegst</b>. Einmal rund um Rumburg, durch alle acht Bojen und zurück ins Ziel vor dem Hafen!'
+            : `Ich bin Kapitän Kielschwein, Regattameister von Rumburg. Mein Rekord: <b>${SF.regatta ? SF.regatta.LIMIT : 100} Sekunden</b> einmal um die Insel.
+              Schlag ihn, und das Kompass-Stück aus meinem Pokal gehört dir!`,
+            action: SF.regatta && SF.regatta.armed() ? null : { id: 'regatta', label: `${SF.icon('flag')} Zur Regatta anmelden` } });
+        }
+      } else if (step() === 'abyss') {
+        out.unshift({ who: 'kora', text: 'Der Kompass ist ganz? Dann ab in den <b>Schlund</b> im Südosten! Und pass auf – da unten schläft etwas, das man besser nicht weckt.' });
+      } else if (SF.story.reached('done5')) {
+        out.unshift({ who: 'kora', text: SF.crew.has('longjohn')
+          ? 'Long John hat gestern beim Würfeln gegen mich gewonnen. Zum ersten Mal in seinem Leben! Er hat geweint vor Glück.'
+          : 'Rumburg feiert dich, Käpt’n. Und der Baron? Der verkauft jetzt Kokosnüsse an Möwen.' });
+      }
+      out.push({ who: 'kiel', text: SF.regatta && SF.regatta.data().best ? `Deine Bestzeit bei der Regatta: <b>${Math.round(SF.regatta.data().best)} Sekunden</b>. Respekt!` : 'Rum gibt es hier für fast nichts. Ehrlich verdient – zumindest das meiste.' });
+    }
+    if (h === 'leuchtfeuer') {
+      out.push({ who: 'lotte', text: step() === 'pieces' && !pieces().sand
+        ? 'Von meinem Turm sehe ich bei klarer Nacht die <b>Wüsteninsel Sandkrone</b> im Nordwesten. Da steht eine Pyramide – und in alten Liedern liegt darin ein Stück eines Kompasses.'
+        : step() === 'abyss'
+          ? 'Der Schlund im Südosten … Ich habe nachts ein Leuchten dort gesehen. Und dann hat das ganze Meer gebebt.'
+          : 'Mein Licht reicht bis zum Mahlstrom. Manchmal sehe ich Schiffe, die da herauskommen – und keine, die hineinfahren.' });
     }
     if (h === 'pearlport' && step() === 'crown') {
       out.unshift({ who: 'mira', text: `Zeig mal her … Die Krone des Krakenkönigs! Und da, die Gravur: <b>Alt-Dublone</b>. Das ist keine Geschichte für Kinder,
@@ -182,6 +225,28 @@ window.SF = window.SF || {};
       SF.story.setStep('find-ice', 'Smutje Fiete ist an Bord. Mit warmer Suppe geht es ins Eismeer!');
       SF.sound.play('fanfare');
       return 'Fiete ist an Bord! Neues Ziel: das Eismeer im Norden.';
+    }
+    if (id === 'chase' && h === 'dublone' && step() === 'breakout') {
+      SF.story.setStep('maelstrom', 'Long John und der Baron sind ausgebrochen – und durch den Mahlstrom im Nordosten geflohen.');
+      SF.sound.play('alarm');
+      SF.track('seefahrer-kapitel9-begonnen');
+      setTimeout(() => SF.ui.dialog({
+        art: 'mahlstrom',
+        title: 'Die Karte vom Mahlstrom',
+        html: `<p>„Sie haben meine alte Karte gestohlen“, sagt Hinnerk. „Darauf steht, dass der <b>Mahlstrom</b> im Nordosten kein gewöhnlicher Strudel ist.
+          Er ist ein Tor – in ein Meer, so weit, dass noch niemand sein Ende gesehen hat: <b>das Weite Meer</b>.“</p>
+          <p>„Und dort, im tiefsten Schlund, soll das <b>Herz des Meeres</b> liegen. Eine Perle, groß wie ein Kürbis, die Wind und Wellen gehorchen.
+          Wenn der Baron sie findet …“</p>
+          <p>Der Klabautermann wird blass. „… dann gehört ihm jedes Meer. Hinterher, Käpt’n!“</p>
+          ${hullOk() ? '' : '<p class="muted small">Ohne <b>verstärkten Rumpf</b> zerreißt der Strudel dein Schiff. Die Werft hilft.</p>'}`,
+        buttons: [{ label: 'Hinterher!', value: true, kind: 'primary' }],
+      }), 200);
+      return '';
+    }
+    if (id === 'regatta' && h === 'rumburg' && step() === 'pieces' && !pieces().regatta && SF.regatta) {
+      SF.regatta.arm();
+      SF.sound.play('horn');
+      return 'Angemeldet! Die Regatta startet, sobald du ablegst.';
     }
     if (id === 'mira-crown' && h === 'pearlport' && step() === 'crown') {
       s.story.flags.seals = {};
@@ -369,6 +434,10 @@ window.SF = window.SF || {};
         <p>Aber Long John ist weg. An der Wand hängt ein Zettel: <i>„Zu spät, Landratte! Der Holländer bringt mich und die Goldene Dublone ins
         <b>Nebelmeer</b>. Dort findet mich niemand. – L. J.“</i></p>`;
     }
+    if (id === 'sandkrone' && step() === 'pieces' && !pieces().sand) {
+      return `<p>In der Spitze der Pyramide steht ein steinerner Pharao mit einer Kiste im Arm. Darin, eingewickelt in uraltes Tuch:
+        ein Stück aus Messing mit einer zitternden Nadel – <b>ein Stück vom Kompass der Tiefe</b>!</p>${addPiece('sand')}`;
+    }
     if (id === 'spring' && step() === 'water') {
       const n = SF.amber.add(80);
       s.story.flags.lairLeft = true;
@@ -473,6 +542,16 @@ window.SF = window.SF || {};
 
   // Nach einer Schlacht: Zusatz für das Ergebnis-Fenster (Briefe der Kuriere)
   function onBattle(p, result) {
+    if (p && p.kind === 'ljship' && step() === 'pieces' && !pieces().longjohn) {
+      if (result !== 'boarded') return '<p class="muted small">Long John verschwindet zwischen den Feuerzähnen. Segle ein Stück weg und komm wieder – er wartet bestimmt.</p>';
+      SF.crew.join('longjohn');
+      SF.story.log('Long John wechselt die Seiten und kommt an Bord.');
+      return `<p>Long John lässt den Säbel fallen und setzt sich auf eine Kiste. „Weißt du was? Der Baron hat mich hier <b>sitzen lassen</b>.
+        Mit einem halben Schiff und null Rum. Er will das Herz des Meeres ganz für sich allein.“</p>
+        <p>Er zieht ein Messingstück aus der Tasche: <b>ein Stück vom Kompass der Tiefe</b>. „Ich hab mein Leben lang gegen dich verloren, Käpt’n.
+        Vielleicht gewinne ich mal, wenn ich auf <b>deiner</b> Seite bin?“</p>
+        <p><b>Long John ist jetzt in deiner Crew</b> – er kennt jeden Piraten: ein Viertel mehr Kopfgeld.</p>${addPiece('longjohn')}`;
+    }
     if (p && p.kind === 'queen' && step() === 'seals') {
       if (result !== 'boarded') return '<p class="muted small">Die Korsarenkönigin zieht sich ins Korsarennest zurück. Segle ein Stück weg und komm wieder – dann stellt sie sich erneut.</p>';
       return '<p>In der Kajüte der Königin, unter ihrem Kopfkissen: ein rosa schimmerndes <b>Muschelsiegel</b>! „Na gut“, knurrt sie. „Aber das Gold in der Stadt gehört mir!“</p>' + addSeal('queen');
@@ -601,23 +680,30 @@ window.SF = window.SF || {};
     s.fog = s.fogs[id] || '';
     SF.world.fogFromString(s.fog);
     const gate = SF.world.placesOf(id).find(p => p.gate === from);
-    s.pos = { x: gate.x, y: gate.y + (gate.y < SF.world.H / 2 ? 80 : -80), dx: 0, dy: gate.y < SF.world.H / 2 ? 1 : -1 };
+    if (gate) s.pos = { x: gate.x, y: gate.y + (gate.y < SF.world.H / 2 ? 80 : -80), dx: 0, dy: gate.y < SF.world.H / 2 ? 1 : -1 };
+    else s.pos = { x: SF.world.START.x, y: SF.world.START.y, dx: 1, dy: 0 }; // kein Tor dorthin (Reise mit dem Herz des Meeres)
     s.course = [];
     s.docked = '';
     s.pirates = [];
     s.flotsam = [];
     s.pirateClock = {};
-    s.visited[gate.id] = s.visited[gate.id] || Date.now();
+    if (gate) s.visited[gate.id] = s.visited[gate.id] || Date.now();
     SF.world.reveal(s.pos.x, s.pos.y);
     s.fog = SF.world.fogToString();
     return true;
   }
 
   // Darf man hier durch das Sturmtor? Beim Auszug (einmal, hin) und nach dem Krakenkönig jederzeit in beide Richtungen
+  // Mahlstrom: hinein ab Kapitel 9 (mit verstärktem Rumpf), zurück erst nach Kapitel 11
   function gateOpen(p) {
     if (!p || !p.gate) return false;
+    if (p.id === 'whirlpool') return SF.story.reached('maelstrom') && hullOk();
+    if (p.id === 'whirlout') return SF.story.reached('done5');
     return (step() === 'exodus' && p.id === 'stormgate') || SF.story.reached('done3');
   }
+
+  // Hält der Rumpf den Mahlstrom aus? (Werft: „Rumpf verstärken“)
+  const hullOk = () => (SF.state.ship.hull || 0) >= 1;
 
   function crossingScenes() {
     return [
@@ -635,13 +721,18 @@ window.SF = window.SF || {};
   function passGate(p, done) {
     if (!gateOpen(p)) return false;
     const first = step() === 'exodus';
+    const blue = step() === 'maelstrom' && p.id === 'whirlpool';
     travel(p.gate);
-    if (first) {
+    if (blue) {
+      SF.story.setStep('rumburg', 'Durch den Mahlstrom! Dahinter liegt das Weite Meer.');
+      SF.track('seefahrer-weites-meer-erreicht');
+      SF.story.play(maelstromScenes(), done);
+    } else if (first) {
       SF.story.setStep('landfall', 'Durch das Sturmtor! Hinter dem Sturm liegt die Smaragdsee.');
       SF.track('seefahrer-smaragdsee-erreicht');
       SF.story.play(crossingScenes(), done);
     } else {
-      SF.story.log(`Durch das Sturmtor in die ${SF.world.MAPS[p.gate].name}.`);
+      SF.story.log(`${p.id.startsWith('whirl') ? 'Durch den Mahlstrom' : 'Durch das Sturmtor'} – ${SF.world.MAPS[p.gate].name}.`);
       SF.save();
       done();
     }
@@ -650,6 +741,22 @@ window.SF = window.SF || {};
 
   // Ankunft in einem Hafen: { title, html } für ein Fenster (oder null)
   function onArrive(h) {
+    if (h === 'rumburg' && step() === 'rumburg') {
+      SF.state.story.flags.pieces = {};
+      SF.story.setStep('pieces', 'Rumburg, die Republik der Piraten: Kora, die Korsarenkönigin, ist hier Bürgermeisterin.');
+      SF.sound.play('fanfare');
+      return {
+        art: 'rumburg',
+        title: `${SF.icon('skull')} Rumburg`,
+        html: `<p>Bunte Hütten auf Stelzen, hundert Flaggen mit Totenköpfen und ein Schild am Steg: <b>„Rumburg – Republik der Piraten. Im Hafen wird nicht geschossen!“</b></p>
+          <p>Und wer kommt dir entgegen? <b>Kora, die Korsarenkönigin</b> – mit einer Bürgermeisterkette um den Hals. „Na sieh mal an. Du schon wieder.“</p>
+          <p>„Long John und der Baron waren vor zwei Tagen hier. Sie suchen das Herz des Meeres im <b>Schlund</b>. Aber in den Schlund findet nur,
+          wer den <b>Kompass der Tiefe</b> hat – und der ist in <b>drei Stücke</b> zerbrochen.“</p>
+          <p>„Eins liegt in der Pyramide auf der Wüsteninsel <b>Sandkrone</b>. Eins ist der Preis der <b>Regatta von Rumburg</b>. Und das dritte hat
+          Long John – der wartet an den <b>Feuerzähnen</b> im Osten.“</p>
+          <p class="muted small">Kapitel 10: Das Weite Meer</p>`,
+      };
+    }
     if (h === 'haven' && step() === 'landfall') {
       SF.story.setStep('water', 'Neu-Dublone ist gegründet! Die Siedler brauchen Trinkwasser.');
       SF.sound.play('fanfare');
@@ -763,6 +870,14 @@ window.SF = window.SF || {};
   // Unterwegs an einem besonderen Ort (schon einmal entdeckt): { title, html, art } oder null
   function nearby() {
     const s = SF.state;
+    if (s.pos && !s.docked && step() === 'maelstrom' && !hullOk() && SF.world.map() === 'old' && !s.story.flags.whirlWarned) {
+      const w = SF.world.placeById.whirlpool;
+      if (Math.hypot(s.pos.x - w.x, s.pos.y - w.y) <= 200) {
+        s.story.flags.whirlWarned = true;
+        return { art: 'mahlstrom', title: `${SF.icon('warning')} Der Mahlstrom`, html: `<p>Der Strudel brüllt so laut, dass man sein eigenes Wort nicht versteht.
+          Die Planken ächzen schon, wenn du nur in die Nähe kommst. „So nicht!“, ruft der Klabautermann. „Erst den <b>Rumpf verstärken</b> – in der Werft!“</p>` };
+      }
+    }
     if (!s.pos || s.docked || step() !== 'seals' || seals().bermuda || SF.world.map() !== 'old' || !s.visited.bermuda) return null;
     const b = SF.world.placeById.bermuda;
     if (Math.hypot(s.pos.x - b.x, s.pos.y - b.y) > 170) return null;
@@ -873,9 +988,160 @@ window.SF = window.SF || {};
     return s.story.flags.ending4 === 'treasure' ? endingTreasure() : endingFree();
   }
 
+  // ---------- Kapitel 9 bis 11: Das Weite Meer ----------
+
+  function maelstromScenes() {
+    return [
+      { art: 'mahlstrom', sound: 'alarm', text: `<p>Der Strudel packt das Schiff und reißt es im Kreis herum, schneller und schneller. Fässer rollen über Deck,
+        der Klabautermann klammert sich an den Mast. „Festhalten!“</p>` },
+      { art: 'nacht', text: '<p>Dann wird es dunkel. Ein langer, langer Fall durch rauschendes Wasser … bis es auf einmal ganz still ist.</p>' },
+      { art: 'weite', sound: 'fanfare', last: 'Auf nach Rumburg!', text: `<p>Als du die Augen öffnest, liegt vor dir ein Meer, so weit, dass sein Ende nicht zu sehen ist.
+        Eisberge im Norden, Rauch im Osten, und mitten darin eine Insel voller bunter Flaggen.</p>
+        <p>„Das <b>Weite Meer</b>“, staunt der Klabautermann. „Und das da vorn … das muss <b>Rumburg</b> sein.“</p>
+        <p class="muted small">Ein neues, viel größeres Meer. Zurück durch den Mahlstrom geht es erst, wenn die Jagd vorbei ist.</p>` },
+    ];
+  }
+
+  // Drei Stücke vom Kompass der Tiefe
+  const PIECES = {
+    sand: { name: 'Stück aus der Pyramide', todo: 'in der Pyramide auf der Wüsteninsel <b>Sandkrone</b>', place: 'sandkrone' },
+    regatta: { name: 'Stück aus dem Regatta-Pokal', todo: 'die <b>Regatta von Rumburg</b> gewinnen (in der Kneipe anmelden)', place: 'rumburg' },
+    longjohn: { name: 'Stück von Long John', todo: 'Long John an den <b>Feuerzähnen</b> entern', place: 'fireteeth' },
+  };
+  const pieces = () => {
+    const f = SF.state.story.flags;
+    if (!f.pieces || typeof f.pieces !== 'object') f.pieces = {};
+    return f.pieces;
+  };
+  const pieceCount = () => Object.keys(PIECES).filter(k => pieces()[k]).length;
+  function pieceText() {
+    const left = Object.keys(PIECES).filter(k => !pieces()[k]);
+    return `Kompass der Tiefe: ${pieceCount()} von 3.${left.length ? ` Noch: ${left.map(k => PIECES[k].todo).join(', ')}.` : ''}`;
+  }
+  function pieceGoal() {
+    const left = Object.keys(PIECES).filter(k => !pieces()[k]);
+    return left.length ? PIECES[left[0]].place : '';
+  }
+
+  // Stück gefunden; gibt HTML zum Anhängen zurück (beim dritten: weiter zum Schlund)
+  function addPiece(id) {
+    if (!PIECES[id] || pieces()[id] || step() !== 'pieces') return '';
+    pieces()[id] = true;
+    SF.sound.play('discover');
+    const n = pieceCount();
+    if (n >= 3) {
+      SF.story.setStep('abyss', 'Der Kompass der Tiefe ist ganz – seine Nadel zeigt zum Schlund im Südosten.');
+      return `<p><b>Das dritte Stück!</b> Die drei Teile springen von allein zusammen. Die Nadel des Kompasses dreht sich einmal im Kreis –
+        und zeigt dann starr nach <b>Südosten</b>, zum <b>Schlund</b>.</p>`;
+    }
+    SF.story.log(`${PIECES[id].name} gefunden (${n} von 3).`);
+    return `<p class="muted small">${PIECES[id].name}: ${n} von 3 Stücken vom Kompass der Tiefe.</p>`;
+  }
+
+  // Regatta zu Ende (js/regatta.js): { title, html, art }
+  function onRegatta(won, t) {
+    if (!won) {
+      return { art: 'regatta', title: 'Zu langsam!', html: `<p>Kapitän Kielschwein grinst. „Knapp daneben ist auch vorbei!“ ${t ? `Deine Zeit: ${Math.round(t)} Sekunden.` : ''}</p>
+        <p class="muted small">In der Kneipe von Rumburg kannst du dich noch einmal anmelden.</p>` };
+    }
+    const n = SF.amber.add(60);
+    const extra = step() === 'pieces' && !pieces().regatta
+      ? `<p>Kielschwein schraubt den Deckel von seinem Pokal: Darin liegt <b>ein Stück vom Kompass der Tiefe</b>.</p>${addPiece('regatta')}` : '';
+    return { art: 'regatta', title: `${SF.icon('trophy')} Gewonnen!`, html: `<p>Neuer Rekord: <b>${Math.round(t)} Sekunden</b>! Ganz Rumburg jubelt,
+      und Kapitän Kielschwein gibt dir das Preisgeld: ${SF.amberHTML(n)}.</p>${extra}` };
+  }
+
+  const LJ_RANGE = 220;
+  const LJ_LEAVE = 340;
+  function longJohnShip() {
+    const f = SF.world.placeById.fireteeth;
+    return { id: 'ljship', kind: 'ljship', name: 'Die letzte Chance', x: f.x, y: f.y, cool: 0 };
+  }
+  function longJohnReady() {
+    const s = SF.state;
+    if (step() !== 'pieces' || pieces().longjohn || !s.pos || s.docked || SF.world.map() !== 'blue') return false;
+    const f = SF.world.placeById.fireteeth;
+    const d = Math.hypot(s.pos.x - f.x, s.pos.y - f.y);
+    if (d > LJ_LEAVE) s.story.flags.fireLeft = true;
+    return d <= LJ_RANGE && s.story.flags.fireLeft !== false;
+  }
+  function afterLongJohn(result) {
+    if (result !== 'boarded') SF.state.story.flags.fireLeft = false;
+  }
+
+  const LEVI_RANGE = 230;
+  const LEVI_LEAVE = 360;
+  function leviathanShip() {
+    const a = SF.world.placeById.schlund;
+    return { id: 'leviathan', kind: 'leviathan', name: 'Der Leviathan', x: a.x, y: a.y, cool: 0 };
+  }
+  function leviathanReady() {
+    const s = SF.state;
+    if (step() !== 'abyss' || !s.pos || s.docked || SF.world.map() !== 'blue') return false;
+    const a = SF.world.placeById.schlund;
+    const d = Math.hypot(s.pos.x - a.x, s.pos.y - a.y);
+    if (d > LEVI_LEAVE) s.story.flags.abyssLeft = true;
+    return d <= LEVI_RANGE && s.story.flags.abyssLeft !== false;
+  }
+  function afterLeviathan(result) {
+    if (result !== 'sunk') SF.state.story.flags.abyssLeft = false;
+  }
+
+  function ending5Scenes() {
+    return [
+      { art: 'leviathan', sound: 'fanfare', text: `<p>Mit einem letzten Brüllen taucht der Leviathan ab – zurück in die Tiefe, wo er hingehört. Das Meer wird glatt wie Glas.</p>` },
+      { art: 'herz', sound: 'bell', text: `<p>Ganz unten im Schlund leuchtet es: das <b>Herz des Meeres</b>, eine Perle so groß wie ein Kürbis. Als du sie berührst,
+        legt sich jeder Sturm und jede Welle – und du weißt plötzlich den Weg in <b>jedes Meer</b>.</p>` },
+      { art: 'baroninsel', text: `<p>Und der Baron? Den findet ihr auf einer winzigen Insel mit einer einzigen Palme, triefnass, mit einer Kokosnuss im Arm.
+        „Die gehört mir!“, ruft er. „Ganz allein mir!“</p><p>„Die darfst du behalten“, sagt Kapitän ${name()}.</p>` },
+      { art: 'rumburg', sound: 'bell', text: `<p>In Rumburg wird drei Tage lang gefeiert. ${SF.crew.has('longjohn') ? 'Long John gewinnt beim Würfeln gegen Kora – zum allerersten Mal. Er weint vor Glück.' : 'Kora tanzt auf dem Tisch.'}</p>` },
+      { art: 'klabauter', last: 'Zum Abspann', text: `<p>„Mit dem Herz des Meeres kannst du jetzt in einem Augenblick in <b>jedes der drei Meere</b> reisen“, sagt der Klabautermann.
+        „Schau in der Kajüte nach. Und das Weite Meer? Das ist noch längst nicht ganz entdeckt …“</p>` },
+    ];
+  }
+
+  // Ende von Kapitel 11: Belohnung, Bildergeschichte, Abspann, danach freie Fahrt zwischen allen drei Meeren
+  function ending5() {
+    if (step() === 'abyss') {
+      SF.amber.add(300);
+      SF.story.setStep('done5', 'Der Leviathan schläft wieder. Mit dem Herz des Meeres reist man jetzt zwischen allen drei Meeren.');
+      SF.meta.set('finished5', true);
+      SF.track('seefahrer-herz-des-meeres');
+      SF.save();
+    }
+    SF.story.play(ending5Scenes(), () => SF.finale.credits());
+  }
+
+  // Mit dem Herz des Meeres reisen: in den Heimathafen eines Meeres; gibt die Hafen-Id zurück ('' = geht nicht)
+  function warp(id) {
+    const s = SF.state;
+    if (!SF.story.reached('done5') || !SF.world.MAPS[id]) return '';
+    if (SF.regatta) SF.regatta.cancel();
+    if (SF.world.map() !== id) travel(id);
+    const h = SF.world.MAPS[id].start;
+    s.pos = { x: h.x, y: h.y, dx: 1, dy: 0 };
+    s.course = [];
+    s.docked = '';
+    SF.world.reveal(h.x, h.y);
+    s.fog = SF.world.fogToString();
+    SF.story.log(`Mit dem Herz des Meeres nach ${h.name} gereist.`);
+    return h.id;
+  }
+
   // Neuigkeit, die beim nächsten Blick auf die Seekarte als Fenster erscheint (einmal)
   function news() {
     const f = SF.state.story.flags;
+    if (f.news === 'breakout') {
+      delete f.news;
+      return {
+        art: 'ausbruch',
+        title: `${SF.icon('warning')} Ausbruch!`,
+        html: `<p>Eine Möwe landet völlig außer Atem auf der Reling. Am Bein eine Nachricht, in Eile gekritzelt:</p>
+          <p><i>„Käpt’n ${name()}! Der Kerker ist LEER! Long John und der Baron sind ausgebrochen! Komm sofort nach Port Dublone. – Hinnerk“</i></p>
+          <p class="muted small">Kapitel 9: Der große Ausbruch</p>`,
+        button: 'Nach Port Dublone!',
+      };
+    }
     if (f.news === 'crown') {
       delete f.news;
       return {
@@ -919,6 +1185,11 @@ window.SF = window.SF || {};
       st.step = 'hire-cook';
       st.flags.chapter2 = true;
     }
+    if (st.step === 'done4') {
+      st.step = 'breakout';
+      st.flags.news = 'breakout';
+      SF.story.log('Long John und der Baron sind aus dem Hafenkerker ausgebrochen!');
+    }
     if (st.step === 'done3') {
       st.step = 'crown';
       st.flags.news = 'crown';
@@ -940,5 +1211,7 @@ window.SF = window.SF || {};
     letters, onBattle, onDive, baronShip, baronReady, afterBaron, baronWaiting, challengeBaron, ending2, ending2Scenes, news,
     NEED, supplies, travel, gateOpen, passGate, crossingScenes, onArrive, krakenShip, krakenReady, afterKraken, ending3, ending3Scenes, KRAKEN_RANGE, KRAKEN_LEAVE,
     SEALS, seals, sealCount, sealText, sealGoal, addSeal, bermudaSeal, nearby, queenShip, queenReady, afterQueen, QUEEN_RANGE, QUEEN_LEAVE,
-    cityReady, cityScenes, openCity, finishCity, endingTreasure, endingFree };
+    cityReady, cityScenes, openCity, finishCity, endingTreasure, endingFree,
+    hullOk, maelstromScenes, PIECES, pieces, pieceCount, pieceText, pieceGoal, addPiece, onRegatta, longJohnShip, longJohnReady, afterLongJohn,
+    LJ_RANGE, LJ_LEAVE, leviathanShip, leviathanReady, afterLeviathan, LEVI_RANGE, LEVI_LEAVE, ending5, ending5Scenes, warp };
 })();

@@ -304,7 +304,7 @@ window.SF = window.SF || {};
 
   // Kann man entern?
   function canBoard(b) {
-    if (b.over || b.enemy.skin === 'kraken') return false;
+    if (b.over || b.enemy.skin) return false; // Krakenkönig, Leviathan: keine Schiffe, nicht zu entern
     const p = b.player;
     const e = b.enemy;
     const dx = e.x - p.x;
